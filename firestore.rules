@@ -1,0 +1,25 @@
+rules_version = '2';
+// Dir Sahulat — public read, crowd reports create-only.
+// Tighten before public launch (App Check + rate limiting recommended).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /places/{id} {
+      allow read: if true;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['currentStatus', 'lastUpdated', 'confirmCount']);
+      allow create, delete: if false;
+    }
+    match /doctors/{id} {
+      allow read: if true;
+      allow write: if false; // update roster from Firebase Console / admin only
+    }
+    match /statusReports/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys()
+          .hasOnly(['placeId', 'status', 'note', 'networkStatus', 'createdAt', 'isVerified'])
+        && request.resource.data.status in ['open', 'closed', 'netdown', 'rush']
+        && request.resource.data.isVerified == false;
+      allow update, delete: if false;
+    }
+  }
+}

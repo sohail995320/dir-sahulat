@@ -1,0 +1,28 @@
+{
+  "dependencies": {
+    "dexie": "^4.0.11",
+    "firebase": "^11.3.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.6",
+    "@vitejs/plugin-react": "^4.3.4",
+    "gh-pages": "^6.3.0",
+    "tailwindcss": "^4.0.6",
+    "vite": "^6.1.0",
+    "vite-plugin-pwa": "^0.21.1"
+  },
+  "name": "dir-sahulat",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "deploy": "npm run build && gh-pages -d dist",
+    "dev": "vite",
+    "preview": "vite preview",
+    "prebuild": "node scripts/generate-icons.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
