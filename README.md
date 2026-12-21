@@ -48,3 +48,5 @@ Seed statuses, doctor roster, stores, fares and fees in `src/data/seed.js` are
 **sample/approximate**. Replace with verified local data (DHQ roster, real
 medical-store hours, confirmed fares/fees) and keep the "confirm before travel"
 note. Emergency numbers used are national: Rescue 1122, Police 15, Edhi 115.
+
+Live: https://sohail995320.github.io/dir-sahulat/
