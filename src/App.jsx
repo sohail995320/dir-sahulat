@@ -59,12 +59,12 @@ export default function App() {
   const go = (v) => { setView(v); window.scrollTo(0, 0) }
 
   const tiles = [
-    { v: 'offices', icon: Building2, emoji: '🏢', label: 'Aaj Office', ps: 'دفتر', chip: 'bg-[#e3f2ea]' },
-    { v: 'guides', icon: FileText, emoji: '📄', label: 'Kaagaz / Audio', ps: 'اسناد', chip: 'bg-[#e6eef7]' },
-    { v: 'doctors', icon: Stethoscope, emoji: '🩺', label: 'Doctor', ps: 'ډاکټر', chip: 'bg-[#e0f2f2]' },
-    { v: 'rasta', icon: Route, emoji: '🛣️', label: 'Rasta / Net', ps: 'لاره / نیټ', chip: 'bg-[#fbeedd]' },
-    { v: 'form', icon: PenLine, emoji: '📝', label: 'Form Draft', ps: 'فارم', chip: 'bg-[#eceafd]' },
-    { v: 'emergency', icon: Siren, emoji: '🚨', label: 'Emergency', ps: 'ایمرجنسي', chip: 'bg-[#fbe7e4]' },
+    { v: 'offices', icon: Building2, emoji: '🏢', label: 'Aaj Office', ps: 'دفتر', desc: 'NADRA • DC Office • Bank', chip: 'bg-[#e3f2ea]' },
+    { v: 'guides', icon: FileText, emoji: '📄', label: 'Kaagaz / Audio', ps: 'اسناد', desc: 'CNIC • Domicile • B-Form — Suno 🔊', chip: 'bg-[#e6eef7]' },
+    { v: 'doctors', icon: Stethoscope, emoji: '🩺', label: 'Doctor', ps: 'ډاکټر', desc: 'DHQ Timergara OPD timing', chip: 'bg-[#e0f2f2]' },
+    { v: 'rasta', icon: Route, emoji: '🛣️', label: 'Rasta / Net', ps: 'لاره / نیټ', desc: 'Road • Mobile Net • Bijli', chip: 'bg-[#fbeedd]' },
+    { v: 'form', icon: PenLine, emoji: '📝', label: 'Form Draft', ps: 'فارم', desc: 'Baghair net ke phone mein save', chip: 'bg-[#eceafd]' },
+    { v: 'emergency', icon: Siren, emoji: '🚨', label: 'Emergency', ps: 'ایمرجنسي', desc: '1122 • Police 15 • Edhi 115', chip: 'bg-[#fbe7e4]' },
   ]
 
   return (
@@ -97,19 +97,31 @@ export default function App() {
             <div className="grid grid-cols-2 gap-3 sm:gap-4 min-[700px]:grid-cols-3">
               {tiles.map((t) => (
                 <button key={t.v} onClick={() => go(t.v)}
-                  className="flex min-h-[24dvh] flex-col items-start justify-center gap-1 rounded-3xl border border-[#dbe7e0] bg-white p-4 sm:p-5 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] active:scale-[.98]">
-                  <span className={`flex h-16 w-16 items-center justify-center rounded-2xl text-4xl sm:h-20 sm:w-20 sm:text-5xl ${t.chip}`} aria-hidden>{t.emoji}</span>
-                  <span className="mt-1 text-xl font-bold leading-tight text-[#10231b] sm:text-2xl">{t.label}</span>
-                  <span className="text-lg leading-tight text-[#5b6f66] sm:text-xl">{t.ps}</span>
+                  className="flex min-h-[clamp(148px,19dvh,205px)] flex-col items-start justify-between rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] transition active:scale-[.98] sm:p-5">
+                  <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl sm:h-16 sm:w-16 sm:text-4xl ${t.chip}`} aria-hidden>{t.emoji}</span>
+                  <span>
+                    <span className="block text-xl font-bold leading-tight text-[#10231b] sm:text-2xl">{t.label} <span className="text-lg font-semibold text-[#5b6f66]">{t.ps}</span></span>
+                    <span className="mt-1 block text-base leading-snug text-[#5b6f66]">{t.desc}</span>
+                  </span>
                 </button>
               ))}
             </div>
             <a href="tel:1122" className="mt-5 flex min-h-[72px] items-center justify-center gap-2 rounded-3xl bg-[#c0392b] text-2xl font-bold text-white shadow">
               <Phone size={30} /> Emergency: 1122 Call
             </a>
+            <h2 className="mb-2 mt-6 text-xl font-bold">Aaj ki jhalak <span className="text-base font-semibold text-[#5b6f66]">(sample)</span></h2>
+            <div className="grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
+              {[['offices','🏢','NADRA Timergara','open'],['doctors','🩺','DHQ Doctor OPD','available'],['rasta','🛣️','Timergara → Chakdara','clear']].map(([v,icon,label,st]) => (
+                <button key={v} onClick={() => go(v)} className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[#dbe7e0] bg-white px-4 text-left shadow-sm active:scale-[.99]">
+                  <span className="text-2xl" aria-hidden>{icon}</span>
+                  <span className="flex-1 text-lg font-bold leading-tight">{label}</span>
+                  <Badge s={st} />
+                </button>
+              ))}
+            </div>
             <p className="mt-4 text-base text-[#10231b]/70">
               {firebaseConfigured ? 'Live reports on hain.' : 'Abhi sample (test) data hai — asal maloomat jald aa rahi hain.'}
-              {' '}Status safar se pehle confirm kar lein. <span className="opacity-60">(Design v3 — responsive)</span>
+              {' '}Status safar se pehle confirm kar lein. <span className="opacity-60">(Design v4)</span>
             </p>
           </>
         )}
@@ -129,7 +141,7 @@ export default function App() {
             ['doctors', Stethoscope, 'Doctors', 'ډاکټر'], ['emergency', Siren, 'Emergency', 'ایمرجنسي'],
           ].map(([v, Icon, label, ps]) => (
             <button key={v} onClick={() => go(v)}
-              className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 px-1 py-2 text-base font-bold ${view === v ? 'bg-[#0b3d2e] text-white' : 'text-[#33463c]'}`}>
+              className={`m-1 flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-base font-bold ${view === v ? 'bg-[#e3f2ea] text-[#0b3d2e]' : 'text-[#33463c]'}`}>
               <Icon size={26} /> <span className="leading-tight">{label}</span><span className="text-sm leading-tight opacity-80">{ps}</span>
             </button>
           ))}
