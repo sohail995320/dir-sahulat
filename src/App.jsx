@@ -70,7 +70,7 @@ export default function App() {
   return (
     <div className="min-h-screen w-full pb-28">
       <header className="sticky top-0 z-10 bg-[linear-gradient(135deg,#0b3d2e,#116149)] px-4 py-3 text-white shadow-md">
-        <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-2">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-2">
           <div>
             <h1 className="text-2xl font-bold leading-tight sm:text-3xl">Dir Sahulat <span className="text-xl">دیر سہولت</span></h1>
             <p className="text-base text-emerald-100/90">Lower Dir • Upper Dir {online ? '• 🟢 Online' : '• 🔴 Offline — app chalegi'}</p>
@@ -83,7 +83,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1100px] px-3 pt-4 sm:px-5">
+      <main className="mx-auto w-full max-w-2xl space-y-4 p-4">
         {view !== 'home' && (
           <button onClick={() => go('home')} className="mb-4 flex min-h-[56px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold text-[#10231b] shadow">
             <ArrowLeft size={24} /> Wapas / شاته (Back)
@@ -94,10 +94,10 @@ export default function App() {
           <>
             <InstallBanner />
             <p className="mb-4 text-lg sm:text-xl">Assalam-o-Alaikum! Kya chahiye? Neeche bara button dabayein 👇</p>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 min-[700px]:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3">
               {tiles.map((t) => (
                 <button key={t.v} onClick={() => go(t.v)}
-                  className="flex min-h-[clamp(148px,19dvh,205px)] flex-col items-start justify-between rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] transition active:scale-[.98] sm:p-5">
+                  className="flex min-h-[132px] flex-col items-start justify-between rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] transition active:scale-[.98] sm:p-5">
                   <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl sm:h-16 sm:w-16 sm:text-4xl ${t.chip}`} aria-hidden>{t.emoji}</span>
                   <span>
                     <span className="block text-xl font-bold leading-tight text-[#10231b] sm:text-2xl">{t.label} <span className="text-lg font-semibold text-[#5b6f66]">{t.ps}</span></span>
@@ -110,7 +110,7 @@ export default function App() {
               <Phone size={30} /> Emergency: 1122 Call
             </a>
             <h2 className="mb-2 mt-6 text-xl font-bold">Aaj ki jhalak <span className="text-base font-semibold text-[#5b6f66]">(sample)</span></h2>
-            <div className="grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2">
               {[['offices','🏢','NADRA Timergara','open'],['doctors','🩺','DHQ Doctor OPD','available'],['rasta','🛣️','Timergara → Chakdara','clear']].map(([v,icon,label,st]) => (
                 <button key={v} onClick={() => go(v)} className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[#dbe7e0] bg-white px-4 text-left shadow-sm active:scale-[.99]">
                   <span className="text-2xl" aria-hidden>{icon}</span>
@@ -121,7 +121,7 @@ export default function App() {
             </div>
             <p className="mt-4 text-base text-[#10231b]/70">
               {firebaseConfigured ? 'Live reports on hain.' : 'Abhi sample (test) data hai — asal maloomat jald aa rahi hain.'}
-              {' '}Status safar se pehle confirm kar lein. <span className="opacity-60">(Design v4)</span>
+              {' '}Status safar se pehle confirm kar lein. <span className="opacity-60">(Design v5)</span>
             </p>
           </>
         )}
@@ -135,7 +135,7 @@ export default function App() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-[#dbe7e0] bg-white/95 backdrop-blur" aria-label="Main">
-        <div className="mx-auto grid w-full max-w-[1100px] grid-cols-4">
+        <div className="mx-auto grid w-full max-w-2xl grid-cols-4">
           {[
             ['home', Home, 'Home', 'کور'], ['guides', BookOpen, 'Guides', 'لارښود'],
             ['doctors', Stethoscope, 'Doctors', 'ډاکټر'], ['emergency', Siren, 'Emergency', 'ایمرجنسي'],
