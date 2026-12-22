@@ -70,9 +70,9 @@ export default function App() {
   return (
     <div className="min-h-screen w-full pb-28">
       <header className="sticky top-0 z-10 bg-[linear-gradient(135deg,#0b3d2e,#116149)] px-4 py-3 text-white shadow-md">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
+        <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold leading-tight">Dir Sahulat <span className="text-xl">دیر سہولت</span></h1>
+            <h1 className="text-2xl font-bold leading-tight sm:text-3xl">Dir Sahulat <span className="text-xl">دیر سہولت</span></h1>
             <p className="text-base text-emerald-100/90">Lower Dir • Upper Dir {online ? '• 🟢 Online' : '• 🔴 Offline — app chalegi'}</p>
           </div>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
@@ -83,7 +83,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-xl px-4 pt-4">
+      <main className="mx-auto w-full max-w-[1100px] px-3 pt-4 sm:px-5">
         {view !== 'home' && (
           <button onClick={() => go('home')} className="mb-4 flex min-h-[56px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold text-[#10231b] shadow">
             <ArrowLeft size={24} /> Wapas / شاته (Back)
@@ -93,14 +93,14 @@ export default function App() {
         {view === 'home' && (
           <>
             <InstallBanner />
-            <p className="mb-4 text-lg">Assalam-o-Alaikum! Kya chahiye? Neeche bara button dabayein 👇</p>
-            <div className="grid grid-cols-2 gap-4">
+            <p className="mb-4 text-lg sm:text-xl">Assalam-o-Alaikum! Kya chahiye? Neeche bara button dabayein 👇</p>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 min-[700px]:grid-cols-3">
               {tiles.map((t) => (
                 <button key={t.v} onClick={() => go(t.v)}
-                  className="flex min-h-[168px] flex-col items-start justify-center gap-1 rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] active:scale-[.98]">
-                  <span className={`flex h-16 w-16 items-center justify-center rounded-2xl text-4xl ${t.chip}`} aria-hidden>{t.emoji}</span>
-                  <span className="mt-1 text-xl font-bold leading-tight text-[#10231b]">{t.label}</span>
-                  <span className="text-lg leading-tight text-[#5b6f66]">{t.ps}</span>
+                  className="flex min-h-[24dvh] flex-col items-start justify-center gap-1 rounded-3xl border border-[#dbe7e0] bg-white p-4 sm:p-5 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] active:scale-[.98]">
+                  <span className={`flex h-16 w-16 items-center justify-center rounded-2xl text-4xl sm:h-20 sm:w-20 sm:text-5xl ${t.chip}`} aria-hidden>{t.emoji}</span>
+                  <span className="mt-1 text-xl font-bold leading-tight text-[#10231b] sm:text-2xl">{t.label}</span>
+                  <span className="text-lg leading-tight text-[#5b6f66] sm:text-xl">{t.ps}</span>
                 </button>
               ))}
             </div>
@@ -109,7 +109,7 @@ export default function App() {
             </a>
             <p className="mt-4 text-base text-[#10231b]/70">
               {firebaseConfigured ? 'Live reports on hain.' : 'Abhi sample (test) data hai — asal maloomat jald aa rahi hain.'}
-              {' '}Status safar se pehle confirm kar lein.
+              {' '}Status safar se pehle confirm kar lein. <span className="opacity-60">(Design v3 — responsive)</span>
             </p>
           </>
         )}
@@ -123,7 +123,7 @@ export default function App() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-[#dbe7e0] bg-white/95 backdrop-blur" aria-label="Main">
-        <div className="mx-auto grid max-w-xl grid-cols-4">
+        <div className="mx-auto grid w-full max-w-[1100px] grid-cols-4">
           {[
             ['home', Home, 'Home', 'کور'], ['guides', BookOpen, 'Guides', 'لارښود'],
             ['doctors', Stethoscope, 'Doctors', 'ډاکټر'], ['emergency', Siren, 'Emergency', 'ایمرجنسي'],
@@ -215,7 +215,7 @@ function Guides() {
     <>
       <h2 className="mb-1 text-2xl font-bold">📄 Kaagaz / Audio (اسناد)</h2>
       <p className="mb-4 text-base">Kaunsa kaam hai? Bara button dabayein, phir “Suno” se sun lein.</p>
-      <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
         {GUIDES.map((g) => (
           <button key={g.id} onClick={() => setSel(g)}
             className="flex min-h-[84px] items-center gap-3 rounded-3xl bg-white p-4 text-left shadow border-2 border-[#dbe7e0]">
@@ -365,7 +365,7 @@ function FormDraft() {
     <>
       <h2 className="mb-1 text-2xl font-bold">📝 Form Draft (فارم)</h2>
       <p className="mb-3 text-base">Baghair net ke bharein — phone mein save rahega. Net aaye to WhatsApp se bhej dein.</p>
-      <div className="mb-4 grid grid-cols-1 gap-2">
+      <div className="mb-4 grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
         {FORM_TYPES.map((t) => (
           <button key={t.id} onClick={() => setType(t)}
             className={`min-h-[60px] rounded-2xl px-4 text-left text-lg font-bold ${type.id === t.id ? 'bg-[#0b3d2e] text-white' : 'bg-white border-2 border-[#cfe0d6]'}`}>{t.label}</button>
@@ -404,7 +404,7 @@ function Emergency() {
     <>
       <h2 className="mb-1 text-2xl font-bold">🚨 Emergency (ایمرجنسي)</h2>
       <p className="mb-4 text-base">Bara button dabayein — seedha call lagegi. Baghair net ke bhi.</p>
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
         {EMERGENCY.map((e) => (
           <a key={e.label} href={`tel:${e.tel}`}
             className="flex min-h-[92px] items-center gap-3 rounded-3xl bg-[#c0392b] p-4 text-white shadow active:bg-[#a93226]">
