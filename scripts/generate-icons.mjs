@@ -21,7 +21,7 @@ const chunk = (type, data) => {
   return Buffer.concat([len, body, crc])
 }
 
-// Icon 7 "D Mountain": white letter D on emerald gradient, Dir peaks + gold sun inside.
+// Icon 7 "D Mountain" — exact reproduction of the approved SVG design.
 function inPolygon(u, v, pts) {
   let inside = false
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -30,24 +30,34 @@ function inPolygon(u, v, pts) {
   }
   return inside
 }
-function pixel(u0, v0) {
-  // maskable safe-zone padding
-  const u = 0.5 + (u0 - 0.5) / 0.92, v = 0.5 + (v0 - 0.5) / 0.92
-  const t = (u0 + v0) / 2
-  let rgb = [11 + 9 * t, 61 + 61 * t, 46 + 44 * t] // emerald gradient
-  const inD = (x0, stem, cy, ry, rx) => u >= x0 && v >= cy - ry && v <= cy + ry &&
-    (u <= stem || ((u - stem) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1)
-  if (inD(0.27, 0.42, 0.5, 0.315, 0.42)) rgb = [255, 255, 255] // white D
-  if (inD(0.405, 0.48, 0.5, 0.20, 0.24)) rgb = [14, 81, 63] // inner counter
-  const peaks = [[0.405, 0.70], [0.512, 0.50], [0.595, 0.615], [0.645, 0.555], [0.70, 0.70]]
-  if (inPolygon(u, v, peaks)) rgb = [255, 255, 255]
-  if ((u - 0.615) ** 2 + (v - 0.40) ** 2 < 0.045 ** 2) rgb = [244, 197, 66] // gold sun
+const cubic = (p0, p1, p2, p3, n = 40) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = i / n, m = 1 - t
+  return [0, 1].map((k) => m ** 3 * p0[k] + 3 * m * m * t * p1[k] + 3 * m * t * t * p2[k] + t ** 3 * p3[k])
+})
+const S = (pts) => pts.map(([x, y]) => [x / 512, y / 512])
+// M140 96 H252 C356 96 428 168 428 256 C428 344 356 416 252 416 H140 Z
+const OUTER = S([[140, 96], [252, 96],
+  ...cubic([252, 96], [356, 96], [428, 168], [428, 256]),
+  ...cubic([428, 256], [428, 344], [356, 416], [252, 416]),
+  [140, 416]])
+// Inner counter inset from the D outline so the letter reads clearly at small sizes
+const INNER = S([[196, 362], [196, 150], [244, 150],
+  ...cubic([244, 150], [316, 150], [372, 198], [372, 256]),
+  ...cubic([372, 256], [372, 314], [316, 362], [244, 362])])
+const PEAKS = S([[196, 360], [262, 250], [312, 318], [342, 278], [372, 360]])
+function pixel(u, v) {
+  const t = (u + v) / 2
+  let rgb = [11 + 9 * t, 61 + 61 * t, 46 + 44 * t]
+  if (inPolygon(u, v, OUTER)) rgb = [255, 255, 255]
+  if (inPolygon(u, v, INNER)) rgb = [14, 81, 63]
+  if (inPolygon(u, v, PEAKS)) rgb = [255, 255, 255]
+  if ((u - 308 / 512) ** 2 + (v - 208 / 512) ** 2 < (24 / 512) ** 2) rgb = [244, 197, 66]
   return rgb
 }
 function png(size) {
   const raw = Buffer.alloc(size * (size * 3 + 1))
   let o = 0
-  const SS = 3 // supersampling for smooth edges
+  const SS = 3
   for (let y = 0; y < size; y++) {
     raw[o++] = 0
     for (let x = 0; x < size; x++) {
@@ -67,7 +77,6 @@ function png(size) {
     chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
   ])
 }
-
 
 mkdirSync(new URL('../public/icons/', import.meta.url), { recursive: true })
 for (const size of [192, 512]) {
