@@ -2,6 +2,10 @@
 // Place/doctor/guide names come from seed data; all app chrome switches here.
 export const STRINGS = {
   ps: {
+    authLogin: '🔑 مجاز کس یاست؟ کوډ ولیکئ', authCode: 'کوډ (Code)', authEnter: 'ننوتل', authWrong: 'کوډ غلط دی', authOn: '✓ مجاز موډ چالان دی', authOff: 'بند کړئ',
+    confirmYes: '✔ هو، سم دی', confirmNo: '✖ نه، غلط دی', voteThanks: 'مننه! ستاسو رایه ثبت شوه ✅', voteDone: 'تاسو نن رایه ورکړې ده',
+    disputeWarn: '⚠️ څو کسانو ویلي چې دا حالت غلط دی — احتیاط وکړئ', staleReport: '⚠️ دا راپور زوړ دی — نن تازه راپور نشته',
+    doctorAuthOnly: 'ډاکټر حالت یوازې مجاز کلینک/روغتون کس تازه کوي.', doctorToday: '🟢 نن شته', doctorLeave: '🔴 نن رخصت', noUpdateToday: 'نن تازه راپور نشته — نورمال وخت وګورئ', votes: (n) => `${n} رایې`,
     online: '🟢 انلاین', offline: '🔴 افلاین — اپ به چلیږي',
     back: 'شاته (Back)',
     greeting: 'السلام علیکم! څه غواړئ؟ لاندې لوی تڼۍ کېکاږئ 👇',
@@ -43,6 +47,10 @@ export const STRINGS = {
     listen: '▶ واورئ (Suno)', stop: '⏹ ودرول', audioMissing: 'غږ لا نشته — د موبایل غږ به واورئ.',
   },
   ur: {
+    authLogin: '🔑 مجاز شخص ہیں؟ کوڈ لکھیں', authCode: 'کوڈ (Code)', authEnter: 'داخل ہوں', authWrong: 'کوڈ غلط ہے', authOn: '✓ مجاز موڈ آن ہے', authOff: 'بند کریں',
+    confirmYes: '✔ ہاں، صحیح ہے', confirmNo: '✖ نہیں، غلط ہے', voteThanks: 'شکریہ! آپ کی رائے ثبت ہو گئی ✅', voteDone: 'آپ آج رائے دے چکے ہیں',
+    disputeWarn: '⚠️ کئی لوگوں نے کہا ہے یہ صورتحال غلط ہے — احتیاط کریں', staleReport: '⚠️ یہ رپورٹ پرانی ہے — آج کی تازہ رپورٹ نہیں',
+    doctorAuthOnly: 'ڈاکٹر کی صورتحال صرف مجاز کلینک/ہسپتال شخص اپڈیٹ کرتا ہے۔', doctorToday: '🟢 آج موجود', doctorLeave: '🔴 آج چھٹی', noUpdateToday: 'آج کی اپڈیٹ نہیں آئی — نارمل وقت دیکھیں', votes: (n) => `${n} رائے`,
     online: '🟢 آن لائن', offline: '🔴 آف لائن — ایپ چلے گی',
     back: 'واپس (Back)',
     greeting: 'السلام علیکم! کیا چاہیے؟ نیچے بڑا بٹن دبائیں 👇',
@@ -84,6 +92,10 @@ export const STRINGS = {
     listen: '▶ سنیں (Suno)', stop: '⏹ روکیں', audioMissing: 'آڈیو ابھی نہیں — فون کی آواز سنائی دے گی۔',
   },
   en: {
+    authLogin: '🔑 Authorised person? Enter code', authCode: 'Code', authEnter: 'Enter', authWrong: 'Wrong code', authOn: '✓ Authorised mode ON', authOff: 'Turn off',
+    confirmYes: '✔ Yes, correct', confirmNo: '✖ No, wrong', voteThanks: 'Thank you! Your vote is recorded ✅', voteDone: 'You already voted today',
+    disputeWarn: '⚠️ Several people say this status is wrong — be careful', staleReport: '⚠️ This report is old — no fresh report today',
+    doctorAuthOnly: 'Doctor status is updated only by authorised clinic/hospital staff.', doctorToday: '🟢 Available today', doctorLeave: '🔴 On leave today', noUpdateToday: 'No update today — see normal timing', votes: (n) => `${n} votes`,
     online: '🟢 Online', offline: '🔴 Offline — app still works',
     back: 'Back',
     greeting: 'Assalam-o-Alaikum! What do you need? Tap a big button below 👇',

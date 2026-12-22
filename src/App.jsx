@@ -6,6 +6,7 @@ import { fetchLive, submitReport, firebaseConfigured } from './lib/firebase.js'
 import AudioGuide from './components/AudioGuide.jsx'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS, STATUS_LABELS } from './lib/i18n.js'
+import { scopeForCode, canUpdate } from './lib/auth.js'
 
 const STATUS = {
   open:      { label: 'Khula Hai / خلاص دی', cls: 'bg-[#147a5a] text-white', dot: '🟢' },
@@ -38,6 +39,8 @@ export default function App() {
   const [online, setOnline] = useState(navigator.onLine)
   const [places, setPlaces] = useState(PLACES)
   const [doctors, setDoctors] = useState(DOCTORS)
+  const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
+  const saveAuth = (a) => { setAuth(a); a ? localStorage.setItem('ds-auth', a) : localStorage.removeItem('ds-auth') }
 
   useEffect(() => {
     const on = () => setOnline(true), off = () => setOnline(false)
@@ -123,14 +126,14 @@ export default function App() {
               ))}
             </div>
             <p className="mt-4 text-base text-[#10231b]/70">
-              {firebaseConfigured ? t.liveNote : t.sampleNote} {t.confirmNote} <span className="opacity-60">(Design v7)</span>
+              {firebaseConfigured ? t.liveNote : t.sampleNote} {t.confirmNote} <span className="opacity-60">(Design v8)</span>
             </p>
           </div>
         )}
 
-        {view === 'offices' && <Offices places={places} setPlaces={setPlaces} t={t} lang={lang} />}
+        {view === 'offices' && <Offices places={places} setPlaces={setPlaces} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
         {view === 'guides' && <Guides t={t} />}
-        {view === 'doctors' && <Doctors doctors={doctors} t={t} lang={lang} />}
+        {view === 'doctors' && <Doctors doctors={doctors} setDoctors={setDoctors} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
         {view === 'rasta' && <Rasta t={t} lang={lang} />}
         {view === 'form' && <FormDraft t={t} />}
         {view === 'emergency' && <Emergency t={t} />}
@@ -152,20 +155,42 @@ export default function App() {
   )
 }
 
-function Offices({ places, setPlaces, t, lang }) {
+
+function AuthBox({ t, auth, saveAuth }) {
+  const [open, setOpen] = useState(false)
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState('')
+  if (auth) return (
+    <p className="mb-4 flex items-center justify-between rounded-2xl bg-[#0b3d2e] p-3 text-lg font-bold text-white">
+      {t.authOn} ({auth})
+      <button onClick={() => saveAuth(null)} className="min-h-[44px] rounded-xl bg-white/20 px-3">{t.authOff}</button>
+    </p>
+  )
+  return (
+    <div className="mb-4">
+      <button onClick={() => setOpen(!open)} className="min-h-[48px] rounded-2xl border-2 border-dashed border-[#116149] px-4 text-base font-bold text-[#116149]">{t.authLogin}</button>
+      {open && (
+        <div className="mt-2 flex gap-2">
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t.authCode} autoComplete="off"
+            className="min-h-[56px] flex-1 rounded-2xl border-2 border-[#cfe0d6] px-3 text-lg uppercase" />
+          <button onClick={() => { const sc = scopeForCode(code); sc ? saveAuth(sc) : setErr(t.authWrong) }}
+            className="min-h-[56px] rounded-2xl bg-[#116149] px-5 text-lg font-bold text-white">{t.authEnter}</button>
+        </div>
+      )}
+      {err && <p className="mt-2 text-base font-bold text-[#c0392b]">{err}</p>}
+    </div>
+  )
+}
+
+function Offices({ places, setPlaces, t, lang, auth, saveAuth }) {
   const [openId, setOpenId] = useState(null)
   const [msg, setMsg] = useState('')
+  const authorised = canUpdate(auth, 'offices')
 
+  // Authorised people change the status instantly (verified).
   const update = async (place, status) => {
-    const key = `ds-cooldown-${place.id}`
-    const last = Number(localStorage.getItem(key) || 0)
-    if (Date.now() - last < 15 * 60 * 1000) {
-      setMsg(t.waitMsg)
-      return
-    }
-    localStorage.setItem(key, String(Date.now()))
     const next = places.map((p) => p.id === place.id
-      ? { ...p, currentStatus: status, minutesAgo: 0, confirmCount: (p.confirmCount || 0) + 1 } : p)
+      ? { ...p, currentStatus: status, minutesAgo: 0, verified: true, disputeCount: 0 } : p)
     setPlaces(next)
     db.statusCache.bulkPut(next).catch(() => {})
     const sent = await submitReport(place.id, status)
@@ -173,10 +198,23 @@ function Offices({ places, setPlaces, t, lang }) {
     setOpenId(null)
   }
 
+  // Public cannot change status — only confirm or dispute, once per day.
+  const vote = (place, kind) => {
+    const key = `ds-vote-${place.id}-${new Date().toDateString()}`
+    if (localStorage.getItem(key)) { setMsg(t.voteDone); return }
+    localStorage.setItem(key, kind)
+    const next = places.map((p) => p.id === place.id
+      ? { ...p, confirmCount: (p.confirmCount || 0) + (kind === 'yes' ? 1 : 0), disputeCount: (p.disputeCount || 0) + (kind === 'no' ? 1 : 0) } : p)
+    setPlaces(next)
+    db.statusCache.bulkPut(next).catch(() => {})
+    setMsg(t.voteThanks)
+  }
+
   return (
     <>
       <h2 className="mb-1 text-2xl font-bold">{t.officesTitle}</h2>
       <p className="mb-4 text-base">{t.officesSub}</p>
+      <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
       {msg && <p className="mb-4 rounded-2xl bg-[#e3f2ea] p-3 text-lg font-semibold">{msg}</p>}
       {places.map((p) => (
         <Card key={p.id}>
@@ -185,23 +223,33 @@ function Offices({ places, setPlaces, t, lang }) {
               <h3 className="text-xl font-bold">{p.name} {p.verified && <span className="inline-flex items-center gap-1 text-base text-[#116149]"><BadgeCheck size={20} /> {t.verified}</span>}</h3>
               <p className="text-base text-[#10231b]/70">{p.area}</p>
               <p className="text-base">{p.minutesAgo === 0 ? t.justNow : t.minAgo(p.minutesAgo)} • {t.peopleSaid(p.confirmCount || 0)}</p>
+              {p.minutesAgo > 360 && <p className="text-base font-bold text-[#c26d21]">{t.staleReport}</p>}
+              {(p.disputeCount || 0) >= 3 && <p className="text-base font-bold text-[#c0392b]">{t.disputeWarn}</p>}
             </div>
             <Badge s={p.currentStatus} lang={lang} />
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={() => setOpenId(openId === p.id ? null : p.id)}
-              className="min-h-[56px] rounded-2xl bg-[#116149] px-3 text-lg font-bold text-white">{t.updateStatus}</button>
+            <button onClick={() => vote(p, 'yes')} className="min-h-[56px] rounded-2xl bg-[#147a5a] px-3 text-lg font-bold text-white">{t.confirmYes}</button>
+            <button onClick={() => vote(p, 'no')} className="min-h-[56px] rounded-2xl border-2 border-[#c0392b] bg-white px-3 text-lg font-bold text-[#c0392b]">{t.confirmNo}</button>
+          </div>
+          <div className="mt-2 grid grid-cols-1 gap-2">
             <a target="_blank" rel="noreferrer" href={wa(`Dir Sahulat: ${p.name} (${p.area}) — ${STATUS[p.currentStatus]?.label || p.currentStatus}. ${p.minutesAgo} min pehle ki report.`)}
-              className="flex min-h-[56px] items-center justify-center gap-1 rounded-2xl bg-[#25D366] px-3 text-center text-lg font-bold text-white">
+              className="flex min-h-[52px] items-center justify-center gap-1 rounded-2xl bg-[#25D366] px-3 text-center text-lg font-bold text-white">
               <MessageCircle size={22} /> {t.waTell}
             </a>
           </div>
-          {openId === p.id && (
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {['open', 'closed', 'netdown', 'rush'].map((s) => (
-                <button key={s} onClick={() => update(p, s)} className="min-h-[60px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] px-2 text-lg font-bold">{t.statusBtn[s]}</button>
-              ))}
-            </div>
+          {authorised && (
+            <>
+              <button onClick={() => setOpenId(openId === p.id ? null : p.id)}
+                className="mt-2 min-h-[56px] w-full rounded-2xl bg-[#116149] px-3 text-lg font-bold text-white">🔑 {t.updateStatus}</button>
+              {openId === p.id && (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {['open', 'closed', 'netdown', 'rush'].map((st) => (
+                    <button key={st} onClick={() => update(p, st)} className="min-h-[60px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] px-2 text-lg font-bold">{t.statusBtn[st]}</button>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </Card>
       ))}
@@ -271,30 +319,46 @@ function Guides({ t }) {
   )
 }
 
-function Doctors({ doctors, t, lang }) {
+function Doctors({ doctors, setDoctors, t, lang, auth, saveAuth }) {
   const specs = useMemo(() => [t.all, ...new Set(doctors.map((d) => d.specialty))], [doctors, t])
   const [spec, setSpec] = useState(null)
+  const authorised = canUpdate(auth, 'doctors')
   const list = !spec || spec === t.all ? doctors : doctors.filter((d) => d.specialty === spec)
+  const today = new Date().toDateString()
+  // Doctor status: authorised clinic/hospital people only. Public sees only.
+  const update = (doc, status) => {
+    setDoctors(doctors.map((d) => d.id === doc.id
+      ? { ...d, todayStatus: status, updatedDay: today, updatedTime: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) } : d))
+  }
   return (
     <>
       <h2 className="mb-1 text-2xl font-bold">{t.doctorsTitle}</h2>
       <p className="mb-3 text-base">{t.doctorsSub}</p>
+      <p className="mb-3 rounded-2xl bg-[#e3f2ea] p-3 text-base font-semibold">🔒 {t.doctorAuthOnly}</p>
+      <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
       <div className="mb-4 flex flex-wrap gap-2">
-        {specs.map((s) => (
-          <button key={s} onClick={() => setSpec(s)}
-            className={`min-h-[52px] rounded-full px-4 text-lg font-bold ${spec === s ? 'bg-[#116149] text-white' : 'bg-white border-2 border-[#cfe0d6]'}`}>{s}</button>
+        {specs.map((sp) => (
+          <button key={sp} onClick={() => setSpec(sp)}
+            className={`min-h-[52px] rounded-full px-4 text-lg font-bold ${spec === sp ? 'bg-[#116149] text-white' : 'bg-white border-2 border-[#cfe0d6]'}`}>{sp}</button>
         ))}
       </div>
       {list.map((d) => (
         <Card key={d.id}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="text-xl font-bold">{d.name}</h3>
+              <h3 className="text-xl font-bold">{d.name} {d.updatedDay === today && <span className="inline-flex items-center gap-1 text-base text-[#116149]"><BadgeCheck size={20} /> {t.verified} {d.updatedTime}</span>}</h3>
               <p className="text-lg">{d.specialty} • {d.hospital}</p>
               <p className="text-base">{d.days} • {d.timing}</p>
+              {d.updatedDay !== today && <p className="text-base font-bold text-[#c26d21]">{t.noUpdateToday}</p>}
             </div>
             <Badge s={d.todayStatus} lang={lang} />
           </div>
+          {authorised && (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button onClick={() => update(d, 'available')} className="min-h-[56px] rounded-2xl bg-[#147a5a] px-3 text-lg font-bold text-white">{t.doctorToday}</button>
+              <button onClick={() => update(d, 'leave')} className="min-h-[56px] rounded-2xl bg-[#c0392b] px-3 text-lg font-bold text-white">{t.doctorLeave}</button>
+            </div>
+          )}
           <a target="_blank" rel="noreferrer" href={wa(`Dir Sahulat: ${d.name}, ${d.hospital} — ${STATUS[d.todayStatus]?.label}. ${d.days}, ${d.timing}`)}
             className="mt-3 flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-lg font-bold text-white">
             <MessageCircle size={22} /> {t.waTell}
@@ -308,6 +372,16 @@ function Doctors({ doctors, t, lang }) {
 
 function Rasta({ t, lang }) {
   const [routes, setRoutes] = useState(ROUTES)
+  // Roads: public majority — status changes only when 2+ people agree.
+  const [votes, setVotes] = useState(() => { try { return JSON.parse(localStorage.getItem('ds-road-votes') || '{}') } catch { return {} } })
+  const voteRoad = (r, st) => {
+    const dayKey = `${r.id}-${new Date().toDateString()}`
+    if (localStorage.getItem('ds-road-' + dayKey)) return
+    localStorage.setItem('ds-road-' + dayKey, st)
+    const next = { ...votes, [r.id]: { ...(votes[r.id] || {}), [st]: ((votes[r.id] || {})[st] || 0) + 1 } }
+    setVotes(next); localStorage.setItem('ds-road-votes', JSON.stringify(next))
+    if (next[r.id][st] >= 2) setRoutes(routes.map((x) => x.id === r.id ? { ...x, status: st, note: t.peopleSaid(next[r.id][st]) } : x))
+  }
   return (
     <>
       <h2 className="mb-4 text-2xl font-bold">{t.rastaTitle}</h2>
@@ -320,8 +394,8 @@ function Rasta({ t, lang }) {
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {['clear', 'jam', 'blocked'].map((s) => (
-              <button key={s} onClick={() => setRoutes(routes.map((x) => x.id === r.id ? { ...x, status: s, note: t.youSaid } : x))}
-                className="min-h-[52px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] text-base font-bold">{t.statusBtn[s]}</button>
+              <button key={s} onClick={() => voteRoad(r, s)}
+                className="min-h-[52px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] text-base font-bold">{t.statusBtn[s]}{votes[r.id]?.[s] ? ` (${votes[r.id][s]})` : ''}</button>
             ))}
           </div>
         </Card>

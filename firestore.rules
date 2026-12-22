@@ -23,3 +23,9 @@ service cloud.firestore {
     }
   }
 }
+// Trust system (2026-12-22): Doctor updates authorised-only; offices
+// authorised change + public confirm/dispute; roads public majority.
+// When Firebase Auth is enabled, replace the doctors/places write rules
+// with custom-claim checks: request.auth.token.role in ['admin','doctors']
+// for doctors, ['admin','offices'] for places. Public confirmations go to
+// a create-only 'confirmations' collection (add match block then).
