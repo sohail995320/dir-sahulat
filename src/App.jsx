@@ -68,9 +68,9 @@ export default function App() {
   ]
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl pb-28">
+    <div className="min-h-screen w-full pb-28">
       <header className="sticky top-0 z-10 bg-[linear-gradient(135deg,#0b3d2e,#116149)] px-4 py-3 text-white shadow-md">
-        <div className="flex items-center justify-between gap-2">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
           <div>
             <h1 className="text-2xl font-bold leading-tight">Dir Sahulat <span className="text-xl">دیر سہولت</span></h1>
             <p className="text-base text-emerald-100/90">Lower Dir • Upper Dir {online ? '• 🟢 Online' : '• 🔴 Offline — app chalegi'}</p>
@@ -83,7 +83,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="px-4 pt-4">
+      <main className="mx-auto max-w-xl px-4 pt-4">
         {view !== 'home' && (
           <button onClick={() => go('home')} className="mb-4 flex min-h-[56px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold text-[#10231b] shadow">
             <ArrowLeft size={24} /> Wapas / شاته (Back)
@@ -97,8 +97,8 @@ export default function App() {
             <div className="grid grid-cols-2 gap-4">
               {tiles.map((t) => (
                 <button key={t.v} onClick={() => go(t.v)}
-                  className="flex min-h-[150px] flex-col items-start justify-center gap-1 rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] active:scale-[.98]">
-                  <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${t.chip}`} aria-hidden>{t.emoji}</span>
+                  className="flex min-h-[168px] flex-col items-start justify-center gap-1 rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] active:scale-[.98]">
+                  <span className={`flex h-16 w-16 items-center justify-center rounded-2xl text-4xl ${t.chip}`} aria-hidden>{t.emoji}</span>
                   <span className="mt-1 text-xl font-bold leading-tight text-[#10231b]">{t.label}</span>
                   <span className="text-lg leading-tight text-[#5b6f66]">{t.ps}</span>
                 </button>
@@ -108,7 +108,7 @@ export default function App() {
               <Phone size={30} /> Emergency: 1122 Call
             </a>
             <p className="mt-4 text-base text-[#10231b]/70">
-              {firebaseConfigured ? 'Live reports on hain.' : 'Sample data chal raha hai — live reports ke liye Firebase keys README mein dekhein.'}
+              {firebaseConfigured ? 'Live reports on hain.' : 'Abhi sample (test) data hai — asal maloomat jald aa rahi hain.'}
               {' '}Status safar se pehle confirm kar lein.
             </p>
           </>
