@@ -91,13 +91,13 @@ export default function App() {
         )}
 
         {view === 'home' && (
-          <>
+          <div className="flex flex-col gap-4" style={{ minHeight: 'calc(100dvh - 13.5rem)' }}>
             <InstallBanner />
             <p className="mb-4 text-lg sm:text-xl">Assalam-o-Alaikum! Kya chahiye? Neeche bara button dabayein 👇</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid flex-1 grid-cols-2 grid-rows-3 gap-3">
               {tiles.map((t) => (
                 <button key={t.v} onClick={() => go(t.v)}
-                  className="flex min-h-[132px] flex-col items-start justify-between rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] transition active:scale-[.98] sm:p-5">
+                  className="flex h-full min-h-[132px] flex-col items-start justify-between rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] transition active:scale-[.98] sm:p-5">
                   <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl sm:h-16 sm:w-16 sm:text-4xl ${t.chip}`} aria-hidden>{t.emoji}</span>
                   <span>
                     <span className="block text-xl font-bold leading-tight text-[#10231b] sm:text-2xl">{t.label} <span className="text-lg font-semibold text-[#5b6f66]">{t.ps}</span></span>
@@ -121,9 +121,9 @@ export default function App() {
             </div>
             <p className="mt-4 text-base text-[#10231b]/70">
               {firebaseConfigured ? 'Live reports on hain.' : 'Abhi sample (test) data hai — asal maloomat jald aa rahi hain.'}
-              {' '}Status safar se pehle confirm kar lein. <span className="opacity-60">(Design v5)</span>
+              {' '}Status safar se pehle confirm kar lein. <span className="opacity-60">(Design v6)</span>
             </p>
-          </>
+          </div>
         )}
 
         {view === 'offices' && <Offices places={places} setPlaces={setPlaces} />}
