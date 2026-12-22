@@ -32,7 +32,7 @@ function png(size) {
       const sun = (u - 0.78) ** 2 + (v - 0.2) ** 2 < 0.012
       // two mountain ridges
       const ridge = v > 0.82 - 0.45 * Math.exp(-((u - 0.3) ** 2) / 0.02) - 0.55 * Math.exp(-((u - 0.72) ** 2) / 0.025)
-      const [r, g, b] = sun ? [250, 204, 21] : ridge ? [240, 253, 244] : [21, 128, 61]
+      const [r, g, b] = sun ? [250, 204, 21] : ridge ? [246, 248, 247] : [11, 61, 46]
       raw[o++] = r; raw[o++] = g; raw[o++] = b
     }
   }

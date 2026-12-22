@@ -42,7 +42,7 @@ export default function AudioGuide({ file, speakText }) {
   return (
     <div>
       <button onClick={play} aria-label="Suno — listen"
-        className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-green-700 px-4 py-3 text-xl font-bold text-white active:bg-green-800">
+        className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-[#116149] px-4 py-3 text-xl font-bold text-white shadow active:bg-[#0b3d2e]">
         {playing ? <Square size={26} /> : <Play size={26} />}
         {playing ? 'Band karein ⏹' : '▶ Suno (واورئ)'}
       </button>

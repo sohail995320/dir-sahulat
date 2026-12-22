@@ -13,13 +13,13 @@ export default function InstallBanner() {
 
   if (!prompt || dismissed) return null
   return (
-    <div className="mb-4 flex items-center gap-3 rounded-2xl bg-green-700 p-4 text-white">
+    <div className="mb-4 flex items-center gap-3 rounded-2xl bg-[#0b3d2e] p-4 text-white shadow-lg">
       <Download size={32} className="shrink-0" />
       <div className="flex-1">
         <p className="text-lg font-bold">Install Dir Sahulat</p>
         <p className="text-base">Phone par rakhein — baghair net ke chalegi.</p>
       </div>
-      <button className="min-h-[56px] rounded-xl bg-white px-4 text-lg font-bold text-green-800"
+      <button className="min-h-[56px] rounded-xl bg-white px-4 text-lg font-bold text-[#0b3d2e]"
         onClick={async () => { prompt.prompt(); await prompt.userChoice; setPrompt(null) }}>
         Install
       </button>

@@ -3,8 +3,8 @@
 html { font-size: 17px; }
 body {
   font-family: "Noto Naskh Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #f0fdf4;
-  color: #14532d;
+  background: #f6f8f7;
+  color: #10231b;
   -webkit-tap-highlight-color: transparent;
 }
 button { cursor: pointer; }
