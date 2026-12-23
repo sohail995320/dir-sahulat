@@ -31,7 +31,7 @@ const Badge = ({ s, lang = 'ps' }) => {
   return <span className={`inline-flex min-h-[40px] items-center gap-1 rounded-full px-3 py-1 text-base font-bold ${m.cls}`}>{m.dot} {label}</span>
 }
 const wa = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
-const Card = ({ children }) => <div className="mb-4 rounded-3xl border border-[#dbe7e0] bg-white p-4 shadow-[0_2px_12px_rgba(11,61,46,0.07)]">{children}</div>
+const Card = ({ children }) => <div className="mb-4 h-full rounded-3xl border border-[#dbe7e0] bg-white p-4 shadow-[0_2px_12px_rgba(11,61,46,0.07)]">{children}</div>
 
 export default function App() {
   const [view, setView] = useState('home')
@@ -76,11 +76,16 @@ export default function App() {
   return (
     <div className="min-h-screen w-full pb-28">
       <header className="sticky top-0 z-10 bg-[linear-gradient(135deg,#0b3d2e,#116149)] px-4 py-3 text-white shadow-md">
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-2">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-2 lg:max-w-6xl">
           <div>
             <h1 className="text-2xl font-bold leading-tight sm:text-3xl">Dir Sahulat <span className="text-xl">دیر سہولت</span></h1>
             <p className="text-base text-emerald-100/90">Lower Dir • Upper Dir • {online ? t.online : t.offline}</p>
           </div>
+          <nav className="hidden items-center gap-5 text-base font-semibold lg:flex" aria-label="Website">
+            {[['offices', t.tiles.offices[0]], ['guides', t.tiles.guides[0]], ['doctors', t.tiles.doctors[0]], ['rasta', t.tiles.rasta[0]], ['emergency', t.tiles.emergency[0]]].map(([v, label]) => (
+              <button key={v} onClick={() => go(v)} className={view === v ? 'underline underline-offset-4' : 'opacity-90 hover:opacity-100'}>{label}</button>
+            ))}
+          </nav>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ps', 'پښتو'], ['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
               <button key={l} onClick={() => setLangSave(l)} className={`min-h-[48px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
@@ -89,7 +94,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl space-y-4 p-4">
+      <main className="mx-auto w-full max-w-2xl space-y-4 p-4 lg:max-w-6xl lg:px-8 lg:py-8">
         {view !== 'home' && (
           <button onClick={() => go('home')} className="mb-4 flex min-h-[56px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold text-[#10231b] shadow">
             <ArrowLeft size={24} /> {t.back}
@@ -99,8 +104,13 @@ export default function App() {
         {view === 'home' && (
           <div className="flex flex-col gap-4" style={{ minHeight: 'calc(100dvh - 13.5rem)' }}>
             <InstallBanner t={t} />
-            <p className="mb-4 text-lg sm:text-xl">{t.greeting}</p>
-            <div className="grid flex-1 grid-cols-2 grid-rows-3 gap-3">
+            <div className="hidden py-8 text-center lg:block">
+              <img src={`${import.meta.env.BASE_URL}icons/icon-512.png`} alt="" className="mx-auto mb-4 h-28 w-28 rounded-[28px] shadow-lg" />
+              <p className="text-5xl font-bold leading-tight">دیر سہولت</p>
+              <p className="mx-auto mt-3 max-w-2xl text-xl text-[#33463c]">{t.heroLine}</p>
+            </div>
+            <p className="mb-4 text-lg sm:text-xl lg:hidden">{t.greeting}</p>
+            <div className="grid flex-1 grid-cols-2 grid-rows-3 gap-3 lg:flex-none lg:grid-cols-3 lg:grid-rows-2 lg:gap-5">
               {tiles.map((t) => (
                 <button key={t.v} onClick={() => go(t.v)}
                   className="flex h-full min-h-[132px] flex-col items-start justify-between rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] transition active:scale-[.98] sm:p-5">
@@ -116,7 +126,7 @@ export default function App() {
               <Phone size={30} /> {t.emergencyCall}
             </a>
             <h2 className="mb-2 mt-6 text-xl font-bold">{t.glance} <span className="text-base font-semibold text-[#5b6f66]">{t.sample}</span></h2>
-            <div className="grid grid-cols-1 gap-2">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-3 lg:gap-4">
               {[['offices','🏢','NADRA Timergara','open'],['doctors','🩺','DHQ Doctor OPD','available'],['rasta','🛣️','Timergara → Chakdara','clear']].map(([v,icon,label,st]) => (
                 <button key={v} onClick={() => go(v)} className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[#dbe7e0] bg-white px-4 text-left shadow-sm active:scale-[.99]">
                   <span className="text-2xl" aria-hidden>{icon}</span>
@@ -126,7 +136,7 @@ export default function App() {
               ))}
             </div>
             <p className="mt-4 text-base text-[#10231b]/70">
-              {firebaseConfigured ? t.liveNote : t.sampleNote} {t.confirmNote} <span className="opacity-60">(Design v8)</span>
+              {firebaseConfigured ? t.liveNote : t.sampleNote} {t.confirmNote} <span className="opacity-60">(Design v9)</span>
             </p>
           </div>
         )}
@@ -134,13 +144,19 @@ export default function App() {
         {view === 'offices' && <Offices places={places} setPlaces={setPlaces} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
         {view === 'guides' && <Guides t={t} />}
         {view === 'doctors' && <Doctors doctors={doctors} setDoctors={setDoctors} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
-        {view === 'rasta' && <Rasta t={t} lang={lang} />}
+        {view === 'rasta' && <Rasta t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
         {view === 'form' && <FormDraft t={t} />}
         {view === 'emergency' && <Emergency t={t} />}
       </main>
 
+      <footer className="mt-10 hidden bg-[#0b3d2e] text-emerald-50 lg:block">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-8 py-6 text-base">
+          <span><b>Dir Sahulat دیر سہولت</b> — Lower Dir • Upper Dir</span>
+          <span>پښتو | اردو | EN</span>
+        </div>
+      </footer>
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-[#dbe7e0] bg-white/95 backdrop-blur" aria-label="Main">
-        <div className="mx-auto grid w-full max-w-2xl grid-cols-4">
+        <div className="mx-auto grid w-full max-w-2xl grid-cols-4 lg:hidden">
           {[
             ['home', Home], ['guides', BookOpen], ['doctors', Stethoscope], ['emergency', Siren],
           ].map(([v, Icon]) => (
@@ -198,24 +214,14 @@ function Offices({ places, setPlaces, t, lang, auth, saveAuth }) {
     setOpenId(null)
   }
 
-  // Public cannot change status — only confirm or dispute, once per day.
-  const vote = (place, kind) => {
-    const key = `ds-vote-${place.id}-${new Date().toDateString()}`
-    if (localStorage.getItem(key)) { setMsg(t.voteDone); return }
-    localStorage.setItem(key, kind)
-    const next = places.map((p) => p.id === place.id
-      ? { ...p, confirmCount: (p.confirmCount || 0) + (kind === 'yes' ? 1 : 0), disputeCount: (p.disputeCount || 0) + (kind === 'no' ? 1 : 0) } : p)
-    setPlaces(next)
-    db.statusCache.bulkPut(next).catch(() => {})
-    setMsg(t.voteThanks)
-  }
-
   return (
     <>
       <h2 className="mb-1 text-2xl font-bold">{t.officesTitle}</h2>
-      <p className="mb-4 text-base">{t.officesSub}</p>
+      <p className="mb-3 text-base">{t.officesSub}</p>
+      <p className="mb-3 rounded-2xl bg-[#e3f2ea] p-3 text-base font-semibold">{t.officeAuthOnly}</p>
       <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
       {msg && <p className="mb-4 rounded-2xl bg-[#e3f2ea] p-3 text-lg font-semibold">{msg}</p>}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
       {places.map((p) => (
         <Card key={p.id}>
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -224,13 +230,9 @@ function Offices({ places, setPlaces, t, lang, auth, saveAuth }) {
               <p className="text-base text-[#10231b]/70">{p.area}</p>
               <p className="text-base">{p.minutesAgo === 0 ? t.justNow : t.minAgo(p.minutesAgo)} • {t.peopleSaid(p.confirmCount || 0)}</p>
               {p.minutesAgo > 360 && <p className="text-base font-bold text-[#c26d21]">{t.staleReport}</p>}
-              {(p.disputeCount || 0) >= 3 && <p className="text-base font-bold text-[#c0392b]">{t.disputeWarn}</p>}
+              
             </div>
             <Badge s={p.currentStatus} lang={lang} />
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={() => vote(p, 'yes')} className="min-h-[56px] rounded-2xl bg-[#147a5a] px-3 text-lg font-bold text-white">{t.confirmYes}</button>
-            <button onClick={() => vote(p, 'no')} className="min-h-[56px] rounded-2xl border-2 border-[#c0392b] bg-white px-3 text-lg font-bold text-[#c0392b]">{t.confirmNo}</button>
           </div>
           <div className="mt-2 grid grid-cols-1 gap-2">
             <a target="_blank" rel="noreferrer" href={wa(`Dir Sahulat: ${p.name} (${p.area}) — ${STATUS[p.currentStatus]?.label || p.currentStatus}. ${p.minutesAgo} min pehle ki report.`)}
@@ -253,6 +255,7 @@ function Offices({ places, setPlaces, t, lang, auth, saveAuth }) {
           )}
         </Card>
       ))}
+      </div>
     </>
   )
 }
@@ -342,6 +345,7 @@ function Doctors({ doctors, setDoctors, t, lang, auth, saveAuth }) {
             className={`min-h-[52px] rounded-full px-4 text-lg font-bold ${spec === sp ? 'bg-[#116149] text-white' : 'bg-white border-2 border-[#cfe0d6]'}`}>{sp}</button>
         ))}
       </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
       {list.map((d) => (
         <Card key={d.id}>
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -365,27 +369,43 @@ function Doctors({ doctors, setDoctors, t, lang, auth, saveAuth }) {
           </a>
         </Card>
       ))}
+      </div>
       <p className="text-base text-[#10231b]/70">{t.doctorNote}</p>
     </>
   )
 }
 
-function Rasta({ t, lang }) {
+function Rasta({ t, lang, auth, saveAuth }) {
   const [routes, setRoutes] = useState(ROUTES)
-  // Roads: public majority — status changes only when 2+ people agree.
+  const [networks, setNetworks] = useState(NETWORKS)
+  const [pesco, setPesco] = useState(PESCO)
+  const authorised = canUpdate(auth, 'offices')
+  // Roads & mobile net: public majority — status changes only when 2+ agree.
+  // Everything else (offices, doctors, bijli/PESCO): authorised people only.
   const [votes, setVotes] = useState(() => { try { return JSON.parse(localStorage.getItem('ds-road-votes') || '{}') } catch { return {} } })
-  const voteRoad = (r, st) => {
-    const dayKey = `${r.id}-${new Date().toDateString()}`
-    if (localStorage.getItem('ds-road-' + dayKey)) return
-    localStorage.setItem('ds-road-' + dayKey, st)
-    const next = { ...votes, [r.id]: { ...(votes[r.id] || {}), [st]: ((votes[r.id] || {})[st] || 0) + 1 } }
+  const castVote = (id, st) => {
+    const dayKey = `${id}-${new Date().toDateString()}`
+    if (localStorage.getItem('ds-vote-' + dayKey)) return null
+    localStorage.setItem('ds-vote-' + dayKey, st)
+    const next = { ...votes, [id]: { ...(votes[id] || {}), [st]: ((votes[id] || {})[st] || 0) + 1 } }
     setVotes(next); localStorage.setItem('ds-road-votes', JSON.stringify(next))
-    if (next[r.id][st] >= 2) setRoutes(routes.map((x) => x.id === r.id ? { ...x, status: st, note: t.peopleSaid(next[r.id][st]) } : x))
+    return next[id][st]
+  }
+  const voteRoad = (r, st) => {
+    const n = castVote(r.id, st)
+    if (n >= 2) setRoutes(routes.map((x) => x.id === r.id ? { ...x, status: st, note: t.peopleSaid(n) } : x))
+  }
+  const voteNet = (area, op, st) => {
+    const n = castVote(`${area}-${op}`, st)
+    if (n >= 2) setNetworks(networks.map((x) => x.area === area ? { ...x, [op]: st } : x))
   }
   return (
     <>
-      <h2 className="mb-4 text-2xl font-bold">{t.rastaTitle}</h2>
+      <h2 className="mb-2 text-2xl font-bold">{t.rastaTitle}</h2>
+      <p className="mb-3 rounded-2xl bg-[#e3f2ea] p-3 text-base font-semibold">🛣️ {t.publicRastaNet}</p>
+      <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
       <h3 className="mb-2 text-xl font-bold">{t.roads}</h3>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
       {routes.map((r) => (
         <Card key={r.id}>
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -393,33 +413,54 @@ function Rasta({ t, lang }) {
             <Badge s={r.status} lang={lang} />
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
-            {['clear', 'jam', 'blocked'].map((s) => (
-              <button key={s} onClick={() => voteRoad(r, s)}
-                className="min-h-[52px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] text-base font-bold">{t.statusBtn[s]}{votes[r.id]?.[s] ? ` (${votes[r.id][s]})` : ''}</button>
+            {['clear', 'jam', 'blocked'].map((st) => (
+              <button key={st} onClick={() => voteRoad(r, st)}
+                className="min-h-[52px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] text-base font-bold">{t.statusBtn[st]}{votes[r.id]?.[st] ? ` (${votes[r.id][st]})` : ''}</button>
             ))}
           </div>
         </Card>
       ))}
+      </div>
       <h3 className="mb-2 mt-6 text-xl font-bold">{t.mobileNet}</h3>
-      {NETWORKS.map((n) => (
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {networks.map((n) => (
         <Card key={n.area}>
           <h4 className="mb-2 text-xl font-bold">{n.area}</h4>
-          <div className="grid grid-cols-2 gap-2 text-base">
-            {[['Telenor', n.telenor], ['Jazz', n.jazz], ['Zong', n.zong], ['Ufone', n.ufone]].map(([name, s]) => (
-              <div key={name} className="flex items-center justify-between gap-1 rounded-xl bg-[#eef5f1] p-2"><b>{name}</b><Badge s={s} lang={lang} /></div>
+          <div className="grid grid-cols-1 gap-2 text-base">
+            {[['Telenor', 'telenor'], ['Jazz', 'jazz'], ['Zong', 'zong'], ['Ufone', 'ufone']].map(([name, op]) => (
+              <div key={op} className="rounded-xl bg-[#eef5f1] p-2">
+                <div className="flex items-center justify-between gap-1"><b>{name}</b><Badge s={n[op]} lang={lang} /></div>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {['working', 'weak', 'down'].map((st) => (
+                    <button key={st} onClick={() => voteNet(n.area, op, st)}
+                      className="min-h-[44px] rounded-xl border-2 border-[#116149] bg-white text-sm font-bold">{STATUS_LABELS[lang][st]}{votes[`${n.area}-${op}`]?.[st] ? ` (${votes[`${n.area}-${op}`][st]})` : ''}</button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </Card>
       ))}
+      </div>
       <h3 className="mb-2 mt-6 text-xl font-bold">{t.pesco}</h3>
-      {PESCO.map((p) => (
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      {pesco.map((p) => (
         <Card key={p.feeder}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div><h4 className="text-xl font-bold">{p.feeder}</h4><p className="text-base">{p.note}</p></div>
             <Badge s={p.status} lang={lang} />
           </div>
+          {authorised && (
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {['on', 'off', 'scheduled'].map((st) => (
+                <button key={st} onClick={() => setPesco(pesco.map((x) => x.feeder === p.feeder ? { ...x, status: st } : x))}
+                  className="min-h-[52px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] text-base font-bold">🔑 {STATUS_LABELS[lang][st]}</button>
+              ))}
+            </div>
+          )}
         </Card>
       ))}
+      </div>
     </>
   )
 }
