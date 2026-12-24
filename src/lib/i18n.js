@@ -2,7 +2,7 @@
 // Place/doctor/guide names come from seed data; all app chrome switches here.
 export const STRINGS = {
   ps: {
-    heroLine: 'دفتر خلاص دی؟ ډاکټر راغلی؟ لاره خلاصه ده؟ ټول ځوابونه په پښتو کې، له نیټ پرته هم.', officeAuthOnly: '🔒 حالت یوازې مجاز کس تازه کوي.', publicRastaNet: 'لاره او موبایل نیټ: هر څوک رایه ورکولی شي — حالت هغه وخت بدلېږي چې 2+ کسان موافق وي.',
+    heroLine: 'ډاکټر نن شته؟ له کوره له وتلو مخکې دلته وګورئ — په پښتو کې، له نیټ پرته هم.', officeAuthOnly: '🔒 حالت یوازې مجاز کس تازه کوي.', publicRastaNet: 'لاره او موبایل نیټ: هر څوک رایه ورکولی شي — حالت هغه وخت بدلېږي چې 2+ کسان موافق وي.',
     authLogin: '🔑 مجاز کس یاست؟ کوډ ولیکئ', authCode: 'کوډ (Code)', authEnter: 'ننوتل', authWrong: 'کوډ غلط دی', authOn: '✓ مجاز موډ چالان دی', authOff: 'بند کړئ',
     confirmYes: '✔ هو، سم دی', confirmNo: '✖ نه، غلط دی', voteThanks: 'مننه! ستاسو رایه ثبت شوه ✅', voteDone: 'تاسو نن رایه ورکړې ده',
     disputeWarn: '⚠️ څو کسانو ویلي چې دا حالت غلط دی — احتیاط وکړئ', staleReport: '⚠️ دا راپور زوړ دی — نن تازه راپور نشته',
@@ -48,7 +48,7 @@ export const STRINGS = {
     listen: '▶ واورئ (Suno)', stop: '⏹ ودرول', audioMissing: 'غږ لا نشته — د موبایل غږ به واورئ.',
   },
   ur: {
-    heroLine: 'دفتر کھلا ہے؟ ڈاکٹر آیا ہے؟ راستہ صاف ہے؟ سب جواب پشتو میں، بغیر نیٹ کے بھی۔', officeAuthOnly: '🔒 صورتحال صرف مجاز شخص اپڈیٹ کرتا ہے۔', publicRastaNet: 'راستہ اور موبائل نیٹ: ہر کوئی رائے دے سکتا ہے — صورتحال تب بدلتی ہے جب 2+ لوگ متفق ہوں۔',
+    heroLine: 'ڈاکٹر آج موجود ہے؟ گھر سے نکلنے سے پہلے یہاں دیکھیں — پشتو میں، بغیر نیٹ کے بھی۔', officeAuthOnly: '🔒 صورتحال صرف مجاز شخص اپڈیٹ کرتا ہے۔', publicRastaNet: 'راستہ اور موبائل نیٹ: ہر کوئی رائے دے سکتا ہے — صورتحال تب بدلتی ہے جب 2+ لوگ متفق ہوں۔',
     authLogin: '🔑 مجاز شخص ہیں؟ کوڈ لکھیں', authCode: 'کوڈ (Code)', authEnter: 'داخل ہوں', authWrong: 'کوڈ غلط ہے', authOn: '✓ مجاز موڈ آن ہے', authOff: 'بند کریں',
     confirmYes: '✔ ہاں، صحیح ہے', confirmNo: '✖ نہیں، غلط ہے', voteThanks: 'شکریہ! آپ کی رائے ثبت ہو گئی ✅', voteDone: 'آپ آج رائے دے چکے ہیں',
     disputeWarn: '⚠️ کئی لوگوں نے کہا ہے یہ صورتحال غلط ہے — احتیاط کریں', staleReport: '⚠️ یہ رپورٹ پرانی ہے — آج کی تازہ رپورٹ نہیں',
@@ -94,7 +94,7 @@ export const STRINGS = {
     listen: '▶ سنیں (Suno)', stop: '⏹ روکیں', audioMissing: 'آڈیو ابھی نہیں — فون کی آواز سنائی دے گی۔',
   },
   en: {
-    heroLine: 'Is the office open? Is the doctor in? Is the road clear? Every answer in Pashto, even offline.', officeAuthOnly: '🔒 Status is updated only by authorised people.', publicRastaNet: 'Roads & mobile net: everyone can vote — status changes only when 2+ people agree.',
+    heroLine: 'Is the doctor in today? Check here before leaving home — in Pashto, even offline.', officeAuthOnly: '🔒 Status is updated only by authorised people.', publicRastaNet: 'Roads & mobile net: everyone can vote — status changes only when 2+ people agree.',
     authLogin: '🔑 Authorised person? Enter code', authCode: 'Code', authEnter: 'Enter', authWrong: 'Wrong code', authOn: '✓ Authorised mode ON', authOff: 'Turn off',
     confirmYes: '✔ Yes, correct', confirmNo: '✖ No, wrong', voteThanks: 'Thank you! Your vote is recorded ✅', voteDone: 'You already voted today',
     disputeWarn: '⚠️ Several people say this status is wrong — be careful', staleReport: '⚠️ This report is old — no fresh report today',

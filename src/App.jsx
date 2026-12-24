@@ -34,10 +34,10 @@ const wa = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
 const Card = ({ children }) => <div className="mb-4 h-full rounded-3xl border border-[#dbe7e0] bg-white p-4 shadow-[0_2px_12px_rgba(11,61,46,0.07)]">{children}</div>
 
 export default function App() {
-  const [view, setView] = useState('home')
+  // Doctors-only for now (Sohail, 2026-12-24): all other features removed
+  // from the UI. Their components remain in this file for later re-adding.
   const [lang, setLang] = useState(() => localStorage.getItem('ds-lang') || 'ps')
   const [online, setOnline] = useState(navigator.onLine)
-  const [places, setPlaces] = useState(PLACES)
   const [doctors, setDoctors] = useState(DOCTORS)
   const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
   const saveAuth = (a) => { setAuth(a); a ? localStorage.setItem('ds-auth', a) : localStorage.removeItem('ds-auth') }
@@ -48,13 +48,8 @@ export default function App() {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
   }, [])
 
-  // Live data if Firebase configured; otherwise seeded fallback. Cache last-known.
   useEffect(() => {
     ;(async () => {
-      const cached = await db.statusCache.toArray().catch(() => [])
-      if (cached.length) setPlaces(cached)
-      const livePlaces = await fetchLive('places')
-      if (livePlaces?.length) { setPlaces(livePlaces); db.statusCache.bulkPut(livePlaces).catch(() => {}) }
       const liveDoctors = await fetchLive('doctors')
       if (liveDoctors?.length) setDoctors(liveDoctors)
     })()
@@ -62,30 +57,15 @@ export default function App() {
 
   const t = STRINGS[lang] || STRINGS.ps
   const setLangSave = (l) => { setLang(l); localStorage.setItem('ds-lang', l); document.documentElement.lang = l === 'ps' ? 'ps' : l === 'ur' ? 'ur' : 'en' }
-  const go = (v) => { setView(v); window.scrollTo(0, 0) }
-
-  const tiles = [
-    { v: 'offices', emoji: '🏢', chip: 'bg-[#e3f2ea]' },
-    { v: 'guides', emoji: '📄', chip: 'bg-[#e6eef7]' },
-    { v: 'doctors', emoji: '🩺', chip: 'bg-[#e0f2f2]' },
-    { v: 'rasta', emoji: '🛣️', chip: 'bg-[#fbeedd]' },
-    { v: 'form', emoji: '📝', chip: 'bg-[#eceafd]' },
-    { v: 'emergency', emoji: '🚨', chip: 'bg-[#fbe7e4]' },
-  ].map((tile) => ({ ...tile, label: t.tiles[tile.v][0], desc: t.tiles[tile.v][1] }))
 
   return (
-    <div className="min-h-screen w-full pb-28">
+    <div className="min-h-screen w-full">
       <header className="sticky top-0 z-10 bg-[linear-gradient(135deg,#0b3d2e,#116149)] px-4 py-3 text-white shadow-md">
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-2 lg:max-w-6xl">
           <div>
             <h1 className="text-2xl font-bold leading-tight sm:text-3xl">Dir Sahulat <span className="text-xl">دیر سہولت</span></h1>
             <p className="text-base text-emerald-100/90">Lower Dir • Upper Dir • {online ? t.online : t.offline}</p>
           </div>
-          <nav className="hidden items-center gap-5 text-base font-semibold lg:flex" aria-label="Website">
-            {[['offices', t.tiles.offices[0]], ['guides', t.tiles.guides[0]], ['doctors', t.tiles.doctors[0]], ['rasta', t.tiles.rasta[0]], ['emergency', t.tiles.emergency[0]]].map(([v, label]) => (
-              <button key={v} onClick={() => go(v)} className={view === v ? 'underline underline-offset-4' : 'opacity-90 hover:opacity-100'}>{label}</button>
-            ))}
-          </nav>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ps', 'پښتو'], ['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
               <button key={l} onClick={() => setLangSave(l)} className={`min-h-[48px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
@@ -95,58 +75,17 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-2xl space-y-4 p-4 lg:max-w-6xl lg:px-8 lg:py-8">
-        {view !== 'home' && (
-          <button onClick={() => go('home')} className="mb-4 flex min-h-[56px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold text-[#10231b] shadow">
-            <ArrowLeft size={24} /> {t.back}
-          </button>
-        )}
-
-        {view === 'home' && (
-          <div className="flex flex-col gap-4" style={{ minHeight: 'calc(100dvh - 13.5rem)' }}>
-            <InstallBanner t={t} />
-            <div className="hidden py-8 text-center lg:block">
-              <img src={`${import.meta.env.BASE_URL}icons/icon-512.png`} alt="" className="mx-auto mb-4 h-28 w-28 rounded-[28px] shadow-lg" />
-              <p className="text-5xl font-bold leading-tight">دیر سہولت</p>
-              <p className="mx-auto mt-3 max-w-2xl text-xl text-[#33463c]">{t.heroLine}</p>
-            </div>
-            <p className="mb-4 text-lg sm:text-xl lg:hidden">{t.greeting}</p>
-            <div className="grid flex-1 grid-cols-2 grid-rows-3 gap-3 lg:flex-none lg:grid-cols-3 lg:grid-rows-2 lg:gap-5">
-              {tiles.map((t) => (
-                <button key={t.v} onClick={() => go(t.v)}
-                  className="flex h-full min-h-[132px] flex-col items-start justify-between rounded-3xl border border-[#dbe7e0] bg-white p-4 text-left shadow-[0_2px_12px_rgba(11,61,46,0.08)] transition active:scale-[.98] sm:p-5">
-                  <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl sm:h-16 sm:w-16 sm:text-4xl ${t.chip}`} aria-hidden>{t.emoji}</span>
-                  <span>
-                    <span className="block text-xl font-bold leading-tight text-[#10231b] sm:text-2xl">{t.label}</span>
-                    <span className="mt-1 block text-base leading-snug text-[#5b6f66]">{t.desc}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <a href="tel:1122" className="mt-5 flex min-h-[72px] items-center justify-center gap-2 rounded-3xl bg-[#c0392b] text-2xl font-bold text-white shadow">
-              <Phone size={30} /> {t.emergencyCall}
-            </a>
-            <h2 className="mb-2 mt-6 text-xl font-bold">{t.glance} <span className="text-base font-semibold text-[#5b6f66]">{t.sample}</span></h2>
-            <div className="grid grid-cols-1 gap-2 lg:grid-cols-3 lg:gap-4">
-              {[['offices','🏢','NADRA Timergara','open'],['doctors','🩺','DHQ Doctor OPD','available'],['rasta','🛣️','Timergara → Chakdara','clear']].map(([v,icon,label,st]) => (
-                <button key={v} onClick={() => go(v)} className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[#dbe7e0] bg-white px-4 text-left shadow-sm active:scale-[.99]">
-                  <span className="text-2xl" aria-hidden>{icon}</span>
-                  <span className="flex-1 text-lg font-bold leading-tight">{label}</span>
-                  <Badge s={st} lang={lang} />
-                </button>
-              ))}
-            </div>
-            <p className="mt-4 text-base text-[#10231b]/70">
-              {firebaseConfigured ? t.liveNote : t.sampleNote} {t.confirmNote} <span className="opacity-60">(Design v9)</span>
-            </p>
-          </div>
-        )}
-
-        {view === 'offices' && <Offices places={places} setPlaces={setPlaces} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
-        {view === 'guides' && <Guides t={t} />}
-        {view === 'doctors' && <Doctors doctors={doctors} setDoctors={setDoctors} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
-        {view === 'rasta' && <Rasta t={t} lang={lang} auth={auth} saveAuth={saveAuth} />}
-        {view === 'form' && <FormDraft t={t} />}
-        {view === 'emergency' && <Emergency t={t} />}
+        <InstallBanner t={t} />
+        <div className="hidden py-6 text-center lg:block">
+          <img src={`${import.meta.env.BASE_URL}icons/icon-512.png`} alt="" className="mx-auto mb-4 h-28 w-28 rounded-[28px] shadow-lg" />
+          <p className="text-5xl font-bold leading-tight">دیر سہولت</p>
+          <p className="mx-auto mt-3 max-w-2xl text-xl text-[#33463c]">{t.heroLine}</p>
+        </div>
+        <p className="text-lg sm:text-xl lg:hidden">{t.greeting}</p>
+        <Doctors doctors={doctors} setDoctors={setDoctors} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />
+        <p className="mt-4 text-base text-[#10231b]/70">
+          {firebaseConfigured ? t.liveNote : t.sampleNote} {t.confirmNote} <span className="opacity-60">(Design v10 — Doctors)</span>
+        </p>
       </main>
 
       <footer className="mt-10 hidden bg-[#0b3d2e] text-emerald-50 lg:block">
@@ -155,22 +94,9 @@ export default function App() {
           <span>پښتو | اردو | EN</span>
         </div>
       </footer>
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-[#dbe7e0] bg-white/95 backdrop-blur" aria-label="Main">
-        <div className="mx-auto grid w-full max-w-2xl grid-cols-4 lg:hidden">
-          {[
-            ['home', Home], ['guides', BookOpen], ['doctors', Stethoscope], ['emergency', Siren],
-          ].map(([v, Icon]) => (
-            <button key={v} onClick={() => go(v)}
-              className={`m-1 flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-base font-bold ${view === v ? 'bg-[#e3f2ea] text-[#0b3d2e]' : 'text-[#33463c]'}`}>
-              <Icon size={26} /> <span className="leading-tight">{t.nav[v]}</span>
-            </button>
-          ))}
-        </div>
-      </nav>
     </div>
   )
 }
-
 
 function AuthBox({ t, auth, saveAuth }) {
   const [open, setOpen] = useState(false)
