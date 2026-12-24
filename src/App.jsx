@@ -1,99 +1,275 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, BadgeCheck, Building2, FileText, Stethoscope, Route, PenLine, Siren, Home, BookOpen, Phone, MessageCircle, Copy, Check } from 'lucide-react'
-import { PLACES, GUIDES, DOCTORS, ROUTES, NETWORKS, PESCO, EMERGENCY, STORES, TRANSPORT } from './data/seed.js'
-import { db } from './lib/db.js'
-import { fetchLive, submitReport, firebaseConfigured } from './lib/firebase.js'
-import AudioGuide from './components/AudioGuide.jsx'
-import InstallBanner from './components/InstallBanner.jsx'
-import { STRINGS, STATUS_LABELS } from './lib/i18n.js'
+import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
+import { DOCTORS } from './data/seed.js'
 import { scopeForCode, canUpdate } from './lib/auth.js'
+import { fetchLive } from './lib/firebase.js'
+import InstallBanner from './components/InstallBanner.jsx'
+import { STRINGS } from './lib/i18n.js'
 
-const STATUS = {
-  open:      { label: 'Khula Hai / خلاص دی', cls: 'bg-[#147a5a] text-white', dot: '🟢' },
-  clear:     { label: 'Clear / خلاص دی', cls: 'bg-[#147a5a] text-white', dot: '🟢' },
-  available: { label: 'Available Today / موجود دی', cls: 'bg-[#147a5a] text-white', dot: '🟢' },
-  working:   { label: 'Working / چلیږي', cls: 'bg-[#147a5a] text-white', dot: '🟢' },
-  on:        { label: 'Light Hai / رڼا شته', cls: 'bg-[#147a5a] text-white', dot: '🟢' },
-  closed:    { label: 'Band Hai / بند دی', cls: 'bg-[#c0392b] text-white', dot: '🔴' },
-  blocked:   { label: 'Band Hai / بند دی', cls: 'bg-[#c0392b] text-white', dot: '🔴' },
-  leave:     { label: 'On Leave / رخصت دی', cls: 'bg-[#c0392b] text-white', dot: '🔴' },
-  down:      { label: 'Down / بند دی', cls: 'bg-[#c0392b] text-white', dot: '🔴' },
-  off:       { label: 'Band Hai / بند دی', cls: 'bg-[#c0392b] text-white', dot: '🔴' },
-  netdown:   { label: 'Net Down / نیټ نشته', cls: 'bg-[#c26d21] text-white', dot: '🟠' },
-  rush:      { label: 'Bheed Hai / ګڼه ګوڼه', cls: 'bg-[#c26d21] text-white', dot: '🟠' },
-  jam:       { label: 'Traffic Jam / ګڼه ګوڼه', cls: 'bg-[#c26d21] text-white', dot: '🟠' },
-  weak:      { label: 'Weak Signal / کمزوری', cls: 'bg-[#c26d21] text-white', dot: '🟠' },
-  scheduled: { label: 'Scheduled Off', cls: 'bg-[#c26d21] text-white', dot: '🟠' },
+// Sahulat — Marketplace layout (A), doctors first (Sohail, 2026-12-24).
+// Structure is City -> Category -> Provider, ready to expand beyond Dir.
+// Doctors is the only live category; others show as Coming Soon.
+
+const CITIES = ['Timergara', 'Chakdara', 'Balambat', 'Dir Khas']
+const CATEGORIES = [
+  { id: 'doctors', icon: Stethoscope, live: true },
+  { id: 'pharmacy', icon: Pill },
+  { id: 'labs', icon: FlaskConical },
+  { id: 'food', icon: UtensilsCrossed },
+  { id: 'grocery', icon: ShoppingBasket },
+  { id: 'services', icon: Wrench },
+  { id: 'offices', icon: Building2 },
+  { id: 'transport', icon: Bus },
+]
+const SPECIALTIES = ['All', 'Medical', 'Surgery', 'Children', 'Gyne', 'Eye', 'Dental']
+
+const L = {
+  ps: { tagline: 'هر سهولت، یو ځای', search: 'ډاکټر، کلینیک یا تخصص ولټوئ…', cats: { doctors: 'ډاکټران', pharmacy: 'درملتون', labs: 'لیب', food: 'خوړه', grocery: 'راشن', services: 'خدمتونه', offices: 'دفترونه', transport: 'ټرانسپورټ' }, soon: 'ژر راځي', hero: 'ډاکټر نن شته؟ له کوره له وتلو مخکې وګورئ', heroSub: 'یوازې باوري کلینیک خلک حالت تازه کوي — دروغ نشته.', availableToday: 'نن شته', allDoctors: 'ټول ډاکټران', fee: 'فیس', token: 'ټوکن په WhatsApp', share: 'شریک کړئ', verified: 'باوري', partner: 'کلینیک لرئ؟ له Sahulat سره یوځای شئ', partnerSub: 'خپل ډاکټر وړیا ولیکئ، هر سهار یو ټپ — ناروغان پخپله راځي.', join: 'پارټنر جوړ شئ', how: 'دا څنګه کار کوي', steps: ['ډاکټر ولټوئ', 'نننی حالت وګورئ', 'ټوکن واخلئ او لاړ شئ'], sample: 'دا نمونه (ټیسټ) معلومات دي — اصلي ډاکټران ژر راځي. له سفر مخکې تصدیق وکړئ.', noResult: 'ډاکټر ونه موندل شو. بل تخصص یا ښار وټاکئ.', back: 'بیرته', authLogin: 'باوري کس یاست؟ کوډ واچوئ', authCode: 'کوډ', authOn: 'باوري حالت چالان دی', authOff: 'بند کړئ', wrong: 'کوډ سم نه دی', updated: 'تازه شو', noUpdate: 'نن تازه معلومات نشته — عادي وخت وګورئ', status: { available: '🟢 نن شته', rush: '🟠 ګڼه ګوڼه', leave: '🔴 نن رخصت', closed: '🔴 بند دی' }, setStatus: 'حالت وټاکئ:' },
+  ur: { tagline: 'ہر سہولت، ایک جگہ', search: 'ڈاکٹر، کلینک یا شعبہ تلاش کریں…', cats: { doctors: 'ڈاکٹرز', pharmacy: 'فارمیسی', labs: 'لیب', food: 'کھانا', grocery: 'راشن', services: 'خدمات', offices: 'دفاتر', transport: 'ٹرانسپورٹ' }, soon: 'جلد آ رہا ہے', hero: 'ڈاکٹر آج موجود ہے؟ گھر سے نکلنے سے پہلے دیکھیں', heroSub: 'صرف مجاز کلینک عملہ حالت تازہ کرتا ہے — جھوٹ نہیں۔', availableToday: 'آج موجود', allDoctors: 'تمام ڈاکٹرز', fee: 'فیس', token: 'WhatsApp پر ٹوکن', share: 'شیئر کریں', verified: 'تصدیق شدہ', partner: 'کلینک ہے؟ Sahulat سے جڑیں', partnerSub: 'اپنا ڈاکٹر مفت درج کریں، ہر صبح ایک ٹیپ — مریض خود آئیں گے۔', join: 'پارٹنر بنیں', how: 'یہ کیسے کام کرتا ہے', steps: ['ڈاکٹر تلاش کریں', 'آج کی حالت دیکھیں', 'ٹوکن لیں اور جائیں'], sample: 'یہ نمونہ (ٹیسٹ) معلومات ہیں — اصل ڈاکٹرز جلد آ رہے ہیں۔ سفر سے پہلے تصدیق کریں۔', noResult: 'ڈاکٹر نہیں ملا۔ دوسرا شعبہ یا شہر منتخب کریں۔', back: 'واپس', authLogin: 'مجاز فرد ہیں؟ کوڈ درج کریں', authCode: 'کوڈ', authOn: 'مجاز موڈ آن ہے', authOff: 'بند کریں', wrong: 'کوڈ درست نہیں', updated: 'تازہ ہوا', noUpdate: 'آج تازہ معلومات نہیں — معمول کا وقت دیکھیں', status: { available: '🟢 آج موجود', rush: '🟠 رش ہے', leave: '🔴 آج چھٹی', closed: '🔴 بند ہے' }, setStatus: 'حالت منتخب کریں:' },
+  en: { tagline: 'Har sahulat, ek jagah', search: 'Search doctor, clinic or specialty…', cats: { doctors: 'Doctors', pharmacy: 'Pharmacy', labs: 'Labs', food: 'Food', grocery: 'Grocery', services: 'Home Services', offices: 'Offices', transport: 'Transport' }, soon: 'Coming Soon', hero: 'Is the doctor in today? Check before leaving home', heroSub: 'Only authorised clinic staff update status — no lies.', availableToday: 'Available today', allDoctors: 'All Doctors', fee: 'Fee', token: 'Token on WhatsApp', share: 'Share', verified: 'Verified', partner: 'Run a clinic? Join Sahulat', partnerSub: 'List your doctor free. One tap each morning — patients come to you.', join: 'Become a Partner', how: 'How it works', steps: ['Find a doctor', 'Check today’s status', 'Get token & go'], sample: 'Sample (test) data — real doctors coming soon. Please confirm before travelling.', noResult: 'No doctor found. Try another specialty or city.', back: 'Back', authLogin: 'Authorised? Enter code', authCode: 'Code', authOn: 'Authorised mode on', authOff: 'Turn off', wrong: 'Wrong code', updated: 'Updated', noUpdate: 'No fresh update today — see normal timing', status: { available: '🟢 Available today', rush: '🟠 Rush / busy', leave: '🔴 On leave today', closed: '🔴 Closed' }, setStatus: 'Set status:' },
 }
-const Badge = ({ s, lang = 'ps' }) => {
-  const m = STATUS[s] || STATUS.closed
-  const label = STATUS_LABELS[lang]?.[s] || m.label
-  return <span className={`inline-flex min-h-[40px] items-center gap-1 rounded-full px-3 py-1 text-base font-bold ${m.cls}`}>{m.dot} {label}</span>
+
+const statusStyle = {
+  available: 'bg-[#e3f2ea] text-[#0f7a5c]',
+  rush: 'bg-[#fbeedd] text-[#b45f06]',
+  leave: 'bg-[#fbe7e4] text-[#c0392b]',
+  closed: 'bg-[#fbe7e4] text-[#c0392b]',
 }
-const wa = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
-const Card = ({ children }) => <div className="mb-4 h-full rounded-3xl border border-[#dbe7e0] bg-white p-4 shadow-[0_2px_12px_rgba(11,61,46,0.07)]">{children}</div>
+const todayKey = () => new Date().toISOString().slice(0, 10)
 
 export default function App() {
-  // Doctors-only for now (Sohail, 2026-12-24): all other features removed
-  // from the UI. Their components remain in this file for later re-adding.
   const [lang, setLang] = useState(() => localStorage.getItem('ds-lang') || 'ps')
-  const [online, setOnline] = useState(navigator.onLine)
+  const [city, setCity] = useState('Timergara')
+  const [query, setQuery] = useState('')
+  const [spec, setSpec] = useState('All')
   const [doctors, setDoctors] = useState(DOCTORS)
+  const [selected, setSelected] = useState(null)
   const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
-  const saveAuth = (a) => { setAuth(a); a ? localStorage.setItem('ds-auth', a) : localStorage.removeItem('ds-auth') }
+  const t = L[lang] || L.ps
+  const installT = STRINGS[lang] || STRINGS.ps
 
-  useEffect(() => {
-    const on = () => setOnline(true), off = () => setOnline(false)
-    window.addEventListener('online', on); window.addEventListener('offline', off)
-    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
-  }, [])
+  const saveAuth = (a) => { setAuth(a); a ? localStorage.setItem('ds-auth', a) : localStorage.removeItem('ds-auth') }
+  const setLangSave = (l) => { setLang(l); localStorage.setItem('ds-lang', l) }
 
   useEffect(() => {
     ;(async () => {
-      const liveDoctors = await fetchLive('doctors')
-      if (liveDoctors?.length) setDoctors(liveDoctors)
+      const live = await fetchLive('doctors').catch(() => null)
+      if (live?.length) setDoctors(live)
     })()
   }, [])
 
-  const t = STRINGS[lang] || STRINGS.ps
-  const setLangSave = (l) => { setLang(l); localStorage.setItem('ds-lang', l); document.documentElement.lang = l === 'ps' ? 'ps' : l === 'ur' ? 'ur' : 'en' }
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return doctors
+      .filter((d) => spec === 'All' || d.specialty === spec)
+      .filter((d) => !q || `${d.name} ${d.specialty} ${d.hospital}`.toLowerCase().includes(q))
+      .sort((a, b) => (a.todayStatus === 'available' ? 0 : 1) - (b.todayStatus === 'available' ? 0 : 1))
+  }, [doctors, spec, query])
+
+  const updateDoctor = (id, status) => {
+    const stamp = { todayStatus: status, updatedAt: new Date().toISOString(), updatedDay: todayKey() }
+    setDoctors((ds) => ds.map((d) => (d.id === id ? { ...d, ...stamp } : d)))
+    setSelected((s) => (s && s.id === id ? { ...s, ...stamp } : s))
+  }
 
   return (
-    <div className="min-h-screen w-full">
-      <header className="sticky top-0 z-10 bg-[linear-gradient(135deg,#0b3d2e,#116149)] px-4 py-3 text-white shadow-md">
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-2 lg:max-w-6xl">
-          <div>
-            <h1 className="text-2xl font-bold leading-tight sm:text-3xl">Dir Sahulat <span className="text-xl">دیر سہولت</span></h1>
-            <p className="text-base text-emerald-100/90">Lower Dir • Upper Dir • {online ? t.online : t.offline}</p>
+    <div className="min-h-screen w-full bg-[#f4f7f5] text-[#10231b]">
+      <header className="sticky top-0 z-20 bg-[#0b3d2e] text-white shadow-md">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-3 lg:px-8">
+          <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
+            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" className="h-11 w-11 rounded-xl" />
+            <span className="leading-tight">
+              <span className="block text-xl font-extrabold tracking-tight">Dir Sahulat <span className="font-bold text-emerald-200">دیر سہولت</span></span>
+              <span className="block text-xs text-emerald-100/80">{t.tagline} • Sahulat</span>
+            </span>
+          </a>
+          <label className="order-3 flex w-full items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[#10231b] lg:order-none lg:w-auto lg:flex-1 lg:max-w-xl">
+            <Search size={20} className="shrink-0 text-[#5b6f66]" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} className="w-full bg-transparent text-base outline-none" />
+          </label>
+          <div className="relative ml-auto lg:ml-0">
+            <MapPin size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#f4c542]" />
+            <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="appearance-none rounded-full bg-white/10 py-2.5 pl-9 pr-8 text-base font-bold text-white outline-none [&>option]:text-black">
+              {CITIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ps', 'پښتو'], ['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
-              <button key={l} onClick={() => setLangSave(l)} className={`min-h-[48px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
+              <button key={l} onClick={() => setLangSave(l)} className={`min-h-[44px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
             ))}
           </div>
         </div>
+        <nav className="border-t border-white/10" aria-label="Categories">
+          <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 lg:px-8">
+            {CATEGORIES.map(({ id, icon: Icon, live }) => (
+              <button key={id} disabled={!live} onClick={() => setSelected(null)}
+                className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-base font-bold ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
+                <Icon size={19} /> {t.cats[id]}
+                {!live && <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">{t.soon}</span>}
+              </button>
+            ))}
+          </div>
+        </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl space-y-4 p-4 lg:max-w-6xl lg:px-8 lg:py-8">
-        <InstallBanner t={t} />
-        <div className="hidden py-6 text-center lg:block">
-          <img src={`${import.meta.env.BASE_URL}icons/icon-512.png`} alt="" className="mx-auto mb-4 h-28 w-28 rounded-[28px] shadow-lg" />
-          <p className="text-5xl font-bold leading-tight">دیر سہولت</p>
-          <p className="mx-auto mt-3 max-w-2xl text-xl text-[#33463c]">{t.heroLine}</p>
-        </div>
-        <p className="text-lg sm:text-xl lg:hidden">{t.greeting}</p>
-        <Doctors doctors={doctors} setDoctors={setDoctors} t={t} lang={lang} auth={auth} saveAuth={saveAuth} />
-        <p className="mt-4 text-base text-[#10231b]/70">
-          {firebaseConfigured ? t.liveNote : t.sampleNote} {t.confirmNote} <span className="opacity-60">(Design v10 — Doctors)</span>
-        </p>
+      <main className="mx-auto w-full max-w-7xl px-4 pb-16 lg:px-8">
+        {selected ? (
+          <DoctorDetail d={selected} t={t} auth={auth} onBack={() => setSelected(null)} onUpdate={updateDoctor} />
+        ) : (
+          <>
+            <section className="mt-5 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-8 text-white shadow-lg lg:px-12 lg:py-12">
+              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><ShieldCheck size={18} /> {t.verified} • {city}</p>
+              <h2 className="max-w-3xl text-3xl font-extrabold leading-tight lg:text-5xl">{t.hero}</h2>
+              <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
+              <div className="mt-6 flex flex-wrap gap-3 text-base font-bold">
+                <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available').length} {t.availableToday}</span>
+                <span className="rounded-full bg-white/15 px-4 py-2">📍 {city}, Dir</span>
+              </div>
+            </section>
+
+            <div className="mt-5"><InstallBanner t={installT} /></div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-2xl font-extrabold">{t.allDoctors}</h3>
+              <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
+            </div>
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Specialty">
+              {SPECIALTIES.map((s) => (
+                <button key={s} onClick={() => setSpec(s)}
+                  className={`min-h-[48px] shrink-0 rounded-full border px-5 text-base font-bold ${spec === s ? 'border-[#0b3d2e] bg-[#0b3d2e] text-white' : 'border-[#dbe7e0] bg-white text-[#33463c]'}`}>
+                  {s}
+                </button>
+              ))}
+            </div>
+
+            {visible.length === 0 ? (
+              <p className="mt-8 rounded-3xl bg-white p-8 text-center text-lg text-[#5b6f66] shadow-sm">{t.noResult}</p>
+            ) : (
+              <section className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {visible.map((d) => (
+                  <DoctorCard key={d.id} d={d} t={t} onOpen={() => { setSelected(d); window.scrollTo(0, 0) }} />
+                ))}
+              </section>
+            )}
+
+            <section className="mt-12">
+              <h3 className="text-2xl font-extrabold">{t.how}</h3>
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                {t.steps.map((s, i) => (
+                  <div key={s} className="rounded-3xl bg-white p-6 shadow-sm">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e3f2ea] text-xl font-extrabold text-[#0f7a5c]">{i + 1}</span>
+                    <p className="mt-3 text-lg font-bold">{s}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="mt-10 flex flex-col items-start gap-4 rounded-3xl bg-[#10231b] px-6 py-8 text-white lg:flex-row lg:items-center lg:px-12">
+              <div className="flex-1">
+                <h3 className="text-2xl font-extrabold lg:text-3xl">{t.partner}</h3>
+                <p className="mt-2 text-lg text-white/80">{t.partnerSub}</p>
+              </div>
+              <a href={`https://wa.me/?text=${encodeURIComponent('Assalam-o-Alaikum, main apna clinic Dir Sahulat (Sahulat) par list karna chahta hoon.')}`} target="_blank" rel="noreferrer"
+                className="flex min-h-[56px] items-center gap-2 rounded-full bg-[#f4c542] px-7 text-lg font-extrabold text-[#10231b]">
+                <BadgeCheck size={22} /> {t.join}
+              </a>
+            </section>
+
+            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v11 — Marketplace)</span></p>
+          </>
+        )}
       </main>
 
-      <footer className="mt-10 hidden bg-[#0b3d2e] text-emerald-50 lg:block">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-8 py-6 text-base">
-          <span><b>Dir Sahulat دیر سہولت</b> — Lower Dir • Upper Dir</span>
-          <span>پښتو | اردو | EN</span>
+      <footer className="bg-[#0b3d2e] text-emerald-50">
+        <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 lg:px-8">
+          <div>
+            <p className="text-xl font-extrabold">Dir Sahulat دیر سہولت</p>
+            <p className="mt-2 text-emerald-100/80">{t.tagline}. Lower Dir • Upper Dir — jald poora Pakistan.</p>
+          </div>
+          <div>
+            <p className="font-extrabold">{t.cats.doctors}</p>
+            <p className="mt-2 text-emerald-100/80">{SPECIALTIES.slice(1).join(' • ')}</p>
+          </div>
+          <div>
+            <p className="font-extrabold">Cities</p>
+            <p className="mt-2 text-emerald-100/80">{CITIES.join(' • ')}</p>
+            <p className="mt-3 text-emerald-100/80">پښتو | اردو | EN</p>
+          </div>
         </div>
+        <div className="border-t border-white/10 py-4 text-center text-sm text-emerald-100/70">© 2026 Sahulat — Har sahulat, ek jagah.</div>
       </footer>
+    </div>
+  )
+}
+
+function DoctorCard({ d, t, onOpen }) {
+  const fresh = d.updatedDay === todayKey()
+  return (
+    <article className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[#e2ece6] transition hover:shadow-md">
+      <button onClick={onOpen} className="flex flex-1 flex-col p-5 text-left">
+        <span className="flex items-start justify-between gap-2">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e0f2f2] text-3xl" aria-hidden>🩺</span>
+          <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${statusStyle[d.todayStatus] || statusStyle.available}`}>{t.status[d.todayStatus] || d.todayStatus}</span>
+        </span>
+        <span className="mt-3 text-lg font-extrabold leading-snug">{d.name}</span>
+        <span className="mt-1 flex items-center gap-1.5 text-base text-[#5b6f66]"><MapPin size={16} /> {d.hospital}</span>
+        <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-[#33463c]">
+          <span className="font-bold text-[#0f7a5c]">{d.specialty}</span>
+          <span className="flex items-center gap-1"><CalendarDays size={16} /> {d.days}</span>
+          <span className="flex items-center gap-1"><Clock size={16} /> {d.timing}</span>
+        </span>
+        <span className="mt-2 flex items-center gap-1 text-base"><Star size={16} className="fill-[#f4c542] text-[#f4c542]" /> <b>{d.rating || '—'}</b>{d.fee ? <span className="text-[#5b6f66]">• {t.fee} Rs {d.fee}</span> : null}</span>
+        <span className="mt-2 text-sm text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : t.noUpdate}</span>
+      </button>
+      <div className="flex gap-2 border-t border-[#eef3f0] p-3">
+        <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, mujhe ${d.name} (${d.hospital}) ka token chahiye. Aaj ki timing: ${d.timing}`)}`} target="_blank" rel="noreferrer"
+          className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-base font-extrabold text-white">
+          <MessageCircle size={20} /> {t.token}
+        </a>
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${d.name} — ${d.hospital}, ${d.days} ${d.timing}. Aaj: ${t.status[d.todayStatus]}. Dir Sahulat par dekhein.`)}`} target="_blank" rel="noreferrer" aria-label={t.share}
+          className="flex min-h-[52px] w-14 items-center justify-center rounded-2xl bg-[#e3f2ea] text-[#0b3d2e]">
+          <Share2 size={20} />
+        </a>
+      </div>
+    </article>
+  )
+}
+
+function DoctorDetail({ d, t, auth, onBack, onUpdate }) {
+  const fresh = d.updatedDay === todayKey()
+  return (
+    <div className="mx-auto mt-5 max-w-3xl">
+      <button onClick={onBack} className="flex min-h-[52px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold shadow-sm"><ArrowLeft size={22} /> {t.back}</button>
+      <article className="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e2ece6] lg:p-10">
+        <div className="flex items-start justify-between gap-3">
+          <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#e0f2f2] text-5xl" aria-hidden>🩺</span>
+          <span className={`rounded-full px-4 py-1.5 text-base font-extrabold ${statusStyle[d.todayStatus]}`}>{t.status[d.todayStatus]}</span>
+        </div>
+        <h2 className="mt-4 text-3xl font-extrabold leading-tight">{d.name}</h2>
+        <p className="mt-2 flex items-center gap-2 text-lg text-[#5b6f66]"><MapPin size={20} /> {d.hospital}</p>
+        <div className="mt-5 grid gap-3 text-lg sm:grid-cols-2">
+          <p className="rounded-2xl bg-[#f4f7f5] p-4"><b>{d.specialty}</b></p>
+          <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><CalendarDays size={20} /> {d.days}</p>
+          <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Clock size={20} /> {d.timing}</p>
+          <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Star size={20} className="fill-[#f4c542] text-[#f4c542]" /> <b>{d.rating || '—'}</b>{d.fee ? ` • ${t.fee} Rs ${d.fee}` : ''}</p>
+        </div>
+        <p className="mt-4 text-base text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : t.noUpdate}</p>
+        {canUpdate(auth, 'doctors') && (
+          <div className="mt-6 rounded-2xl bg-[#0b3d2e] p-4 text-white">
+            <p className="mb-3 text-lg font-extrabold">{t.setStatus}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {['available', 'rush', 'leave', 'closed'].map((s) => (
+                <button key={s} onClick={() => onUpdate(d.id, s)} className={`min-h-[56px] rounded-2xl text-base font-extrabold ${d.todayStatus === s ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/15 text-white'}`}>{t.status[s]}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, mujhe ${d.name} (${d.hospital}) ka token chahiye. Aaj ki timing: ${d.timing}`)}`} target="_blank" rel="noreferrer"
+          className="mt-6 flex min-h-[64px] items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">
+          <MessageCircle size={24} /> {t.token}
+        </a>
+      </article>
     </div>
   )
 }
@@ -103,379 +279,23 @@ function AuthBox({ t, auth, saveAuth }) {
   const [code, setCode] = useState('')
   const [err, setErr] = useState('')
   if (auth) return (
-    <p className="mb-4 flex items-center justify-between rounded-2xl bg-[#0b3d2e] p-3 text-lg font-bold text-white">
-      {t.authOn} ({auth})
-      <button onClick={() => saveAuth(null)} className="min-h-[44px] rounded-xl bg-white/20 px-3">{t.authOff}</button>
-    </p>
+    <span className="flex items-center gap-2 rounded-full bg-[#0b3d2e] py-1.5 pl-4 pr-1.5 text-sm font-bold text-white">
+      🔑 {t.authOn} ({auth})
+      <button onClick={() => saveAuth(null)} className="min-h-[40px] rounded-full bg-white/20 px-3">{t.authOff}</button>
+    </span>
   )
   return (
-    <div className="mb-4">
-      <button onClick={() => setOpen(!open)} className="min-h-[48px] rounded-2xl border-2 border-dashed border-[#116149] px-4 text-base font-bold text-[#116149]">{t.authLogin}</button>
+    <span className="relative">
+      <button onClick={() => setOpen(!open)} className="min-h-[48px] rounded-full border-2 border-dashed border-[#116149] px-4 text-base font-bold text-[#116149]">🔑 {t.authLogin}</button>
       {open && (
-        <div className="mt-2 flex gap-2">
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t.authCode} autoComplete="off"
-            className="min-h-[56px] flex-1 rounded-2xl border-2 border-[#cfe0d6] px-3 text-lg uppercase" />
-          <button onClick={() => { const sc = scopeForCode(code); sc ? saveAuth(sc) : setErr(t.authWrong) }}
-            className="min-h-[56px] rounded-2xl bg-[#116149] px-5 text-lg font-bold text-white">{t.authEnter}</button>
-        </div>
-      )}
-      {err && <p className="mt-2 text-base font-bold text-[#c0392b]">{err}</p>}
-    </div>
-  )
-}
-
-function Offices({ places, setPlaces, t, lang, auth, saveAuth }) {
-  const [openId, setOpenId] = useState(null)
-  const [msg, setMsg] = useState('')
-  const authorised = canUpdate(auth, 'offices')
-
-  // Authorised people change the status instantly (verified).
-  const update = async (place, status) => {
-    const next = places.map((p) => p.id === place.id
-      ? { ...p, currentStatus: status, minutesAgo: 0, verified: true, disputeCount: 0 } : p)
-    setPlaces(next)
-    db.statusCache.bulkPut(next).catch(() => {})
-    const sent = await submitReport(place.id, status)
-    setMsg(sent ? t.thanksSent : t.thanksSaved)
-    setOpenId(null)
-  }
-
-  return (
-    <>
-      <h2 className="mb-1 text-2xl font-bold">{t.officesTitle}</h2>
-      <p className="mb-3 text-base">{t.officesSub}</p>
-      <p className="mb-3 rounded-2xl bg-[#e3f2ea] p-3 text-base font-semibold">{t.officeAuthOnly}</p>
-      <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
-      {msg && <p className="mb-4 rounded-2xl bg-[#e3f2ea] p-3 text-lg font-semibold">{msg}</p>}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      {places.map((p) => (
-        <Card key={p.id}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 className="text-xl font-bold">{p.name} {p.verified && <span className="inline-flex items-center gap-1 text-base text-[#116149]"><BadgeCheck size={20} /> {t.verified}</span>}</h3>
-              <p className="text-base text-[#10231b]/70">{p.area}</p>
-              <p className="text-base">{p.minutesAgo === 0 ? t.justNow : t.minAgo(p.minutesAgo)} • {t.peopleSaid(p.confirmCount || 0)}</p>
-              {p.minutesAgo > 360 && <p className="text-base font-bold text-[#c26d21]">{t.staleReport}</p>}
-              
-            </div>
-            <Badge s={p.currentStatus} lang={lang} />
-          </div>
-          <div className="mt-2 grid grid-cols-1 gap-2">
-            <a target="_blank" rel="noreferrer" href={wa(`Dir Sahulat: ${p.name} (${p.area}) — ${STATUS[p.currentStatus]?.label || p.currentStatus}. ${p.minutesAgo} min pehle ki report.`)}
-              className="flex min-h-[52px] items-center justify-center gap-1 rounded-2xl bg-[#25D366] px-3 text-center text-lg font-bold text-white">
-              <MessageCircle size={22} /> {t.waTell}
-            </a>
-          </div>
-          {authorised && (
-            <>
-              <button onClick={() => setOpenId(openId === p.id ? null : p.id)}
-                className="mt-2 min-h-[56px] w-full rounded-2xl bg-[#116149] px-3 text-lg font-bold text-white">🔑 {t.updateStatus}</button>
-              {openId === p.id && (
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {['open', 'closed', 'netdown', 'rush'].map((st) => (
-                    <button key={st} onClick={() => update(p, st)} className="min-h-[60px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] px-2 text-lg font-bold">{t.statusBtn[st]}</button>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </Card>
-      ))}
-      </div>
-    </>
-  )
-}
-
-function Guides({ t }) {
-  const [sel, setSel] = useState(null)
-  const [ticks, setTicks] = useState({})
-
-  useEffect(() => {
-    if (!sel) return
-    db.checklists.get(sel.id).then((row) => setTicks(row?.ticks || {})).catch(() => setTicks({}))
-  }, [sel])
-
-  const toggle = async (i) => {
-    const next = { ...ticks, [i]: !ticks[i] }
-    setTicks(next)
-    await db.checklists.put({ guideId: sel.id, ticks: next }).catch(() => {})
-  }
-
-  if (!sel) return (
-    <>
-      <h2 className="mb-1 text-2xl font-bold">{t.guidesTitle}</h2>
-      <p className="mb-4 text-base">{t.guidesSub}</p>
-      <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
-        {GUIDES.map((g) => (
-          <button key={g.id} onClick={() => setSel(g)}
-            className="flex min-h-[84px] items-center gap-3 rounded-3xl bg-white p-4 text-left shadow border-2 border-[#dbe7e0]">
-            <span className="text-4xl">{g.icon}</span>
-            <span><span className="block text-xl font-bold">{g.title}</span><span className="text-lg">{g.ps}</span></span>
-          </button>
-        ))}
-      </div>
-    </>
-  )
-
-  return (
-    <>
-      <button onClick={() => setSel(null)} className="mb-4 flex min-h-[56px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold shadow">
-        <ArrowLeft size={24} /> {t.allGuides}
-      </button>
-      <Card>
-        <h2 className="text-2xl font-bold">{sel.icon} {sel.title} — {sel.ps}</h2>
-        <p className="mt-1 text-lg"><b>{t.fee}:</b> {sel.fee}</p>
-        <div className="mt-3"><AudioGuide file={sel.audio} speakText={sel.speak} t={t} /></div>
-        <h3 className="mt-5 text-xl font-bold">{t.steps}</h3>
-        <ol className="mt-2 space-y-2">{sel.steps.map((s) => <li key={s} className="rounded-2xl bg-[#eef5f1] p-3 text-lg">{s}</li>)}</ol>
-        <h3 className="mt-5 text-xl font-bold">{t.tickDocs}</h3>
-        <p className="text-base">{t.tickSub}</p>
-        <div className="mt-2 space-y-2">
-          {sel.docs.map((d, i) => (
-            <button key={d} onClick={() => toggle(i)} aria-pressed={!!ticks[i]}
-              className={`flex min-h-[64px] w-full items-center gap-3 rounded-2xl border-2 p-3 text-left text-lg font-semibold ${ticks[i] ? 'border-[#147a5a] bg-[#e3f2ea] line-through' : 'border-[#cfe0d6] bg-white'}`}>
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 ${ticks[i] ? 'bg-[#147a5a] text-white' : 'bg-white'}`}>{ticks[i] && <Check size={24} />}</span>
-              {d}
-            </button>
-          ))}
-        </div>
-        <a target="_blank" rel="noreferrer" href={wa(`Dir Sahulat Guide — ${sel.title}\nFee: ${sel.fee}\nKaagaz:\n${sel.docs.map((d) => `• ${d}`).join('\n')}`)}
-          className="mt-4 flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-lg font-bold text-white">
-          <MessageCircle size={22} /> {t.waSend}
-        </a>
-      </Card>
-    </>
-  )
-}
-
-function Doctors({ doctors, setDoctors, t, lang, auth, saveAuth }) {
-  const specs = useMemo(() => [t.all, ...new Set(doctors.map((d) => d.specialty))], [doctors, t])
-  const [spec, setSpec] = useState(null)
-  const authorised = canUpdate(auth, 'doctors')
-  const list = !spec || spec === t.all ? doctors : doctors.filter((d) => d.specialty === spec)
-  const today = new Date().toDateString()
-  // Doctor status: authorised clinic/hospital people only. Public sees only.
-  const update = (doc, status) => {
-    setDoctors(doctors.map((d) => d.id === doc.id
-      ? { ...d, todayStatus: status, updatedDay: today, updatedTime: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) } : d))
-  }
-  return (
-    <>
-      <h2 className="mb-1 text-2xl font-bold">{t.doctorsTitle}</h2>
-      <p className="mb-3 text-base">{t.doctorsSub}</p>
-      <p className="mb-3 rounded-2xl bg-[#e3f2ea] p-3 text-base font-semibold">🔒 {t.doctorAuthOnly}</p>
-      <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {specs.map((sp) => (
-          <button key={sp} onClick={() => setSpec(sp)}
-            className={`min-h-[52px] rounded-full px-4 text-lg font-bold ${spec === sp ? 'bg-[#116149] text-white' : 'bg-white border-2 border-[#cfe0d6]'}`}>{sp}</button>
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      {list.map((d) => (
-        <Card key={d.id}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 className="text-xl font-bold">{d.name} {d.updatedDay === today && <span className="inline-flex items-center gap-1 text-base text-[#116149]"><BadgeCheck size={20} /> {t.verified} {d.updatedTime}</span>}</h3>
-              <p className="text-lg">{d.specialty} • {d.hospital}</p>
-              <p className="text-base">{d.days} • {d.timing}</p>
-              {d.updatedDay !== today && <p className="text-base font-bold text-[#c26d21]">{t.noUpdateToday}</p>}
-            </div>
-            <Badge s={d.todayStatus} lang={lang} />
-          </div>
-          {authorised && (
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button onClick={() => update(d, 'available')} className="min-h-[56px] rounded-2xl bg-[#147a5a] px-3 text-lg font-bold text-white">{t.doctorToday}</button>
-              <button onClick={() => update(d, 'leave')} className="min-h-[56px] rounded-2xl bg-[#c0392b] px-3 text-lg font-bold text-white">{t.doctorLeave}</button>
-            </div>
-          )}
-          <a target="_blank" rel="noreferrer" href={wa(`Dir Sahulat: ${d.name}, ${d.hospital} — ${STATUS[d.todayStatus]?.label}. ${d.days}, ${d.timing}`)}
-            className="mt-3 flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-lg font-bold text-white">
-            <MessageCircle size={22} /> {t.waTell}
-          </a>
-        </Card>
-      ))}
-      </div>
-      <p className="text-base text-[#10231b]/70">{t.doctorNote}</p>
-    </>
-  )
-}
-
-function Rasta({ t, lang, auth, saveAuth }) {
-  const [routes, setRoutes] = useState(ROUTES)
-  const [networks, setNetworks] = useState(NETWORKS)
-  const [pesco, setPesco] = useState(PESCO)
-  const authorised = canUpdate(auth, 'offices')
-  // Roads & mobile net: public majority — status changes only when 2+ agree.
-  // Everything else (offices, doctors, bijli/PESCO): authorised people only.
-  const [votes, setVotes] = useState(() => { try { return JSON.parse(localStorage.getItem('ds-road-votes') || '{}') } catch { return {} } })
-  const castVote = (id, st) => {
-    const dayKey = `${id}-${new Date().toDateString()}`
-    if (localStorage.getItem('ds-vote-' + dayKey)) return null
-    localStorage.setItem('ds-vote-' + dayKey, st)
-    const next = { ...votes, [id]: { ...(votes[id] || {}), [st]: ((votes[id] || {})[st] || 0) + 1 } }
-    setVotes(next); localStorage.setItem('ds-road-votes', JSON.stringify(next))
-    return next[id][st]
-  }
-  const voteRoad = (r, st) => {
-    const n = castVote(r.id, st)
-    if (n >= 2) setRoutes(routes.map((x) => x.id === r.id ? { ...x, status: st, note: t.peopleSaid(n) } : x))
-  }
-  const voteNet = (area, op, st) => {
-    const n = castVote(`${area}-${op}`, st)
-    if (n >= 2) setNetworks(networks.map((x) => x.area === area ? { ...x, [op]: st } : x))
-  }
-  return (
-    <>
-      <h2 className="mb-2 text-2xl font-bold">{t.rastaTitle}</h2>
-      <p className="mb-3 rounded-2xl bg-[#e3f2ea] p-3 text-base font-semibold">🛣️ {t.publicRastaNet}</p>
-      <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
-      <h3 className="mb-2 text-xl font-bold">{t.roads}</h3>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      {routes.map((r) => (
-        <Card key={r.id}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div><h4 className="text-xl font-bold">{r.name}</h4><p className="text-base">{r.note}</p></div>
-            <Badge s={r.status} lang={lang} />
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {['clear', 'jam', 'blocked'].map((st) => (
-              <button key={st} onClick={() => voteRoad(r, st)}
-                className="min-h-[52px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] text-base font-bold">{t.statusBtn[st]}{votes[r.id]?.[st] ? ` (${votes[r.id][st]})` : ''}</button>
-            ))}
-          </div>
-        </Card>
-      ))}
-      </div>
-      <h3 className="mb-2 mt-6 text-xl font-bold">{t.mobileNet}</h3>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      {networks.map((n) => (
-        <Card key={n.area}>
-          <h4 className="mb-2 text-xl font-bold">{n.area}</h4>
-          <div className="grid grid-cols-1 gap-2 text-base">
-            {[['Telenor', 'telenor'], ['Jazz', 'jazz'], ['Zong', 'zong'], ['Ufone', 'ufone']].map(([name, op]) => (
-              <div key={op} className="rounded-xl bg-[#eef5f1] p-2">
-                <div className="flex items-center justify-between gap-1"><b>{name}</b><Badge s={n[op]} lang={lang} /></div>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {['working', 'weak', 'down'].map((st) => (
-                    <button key={st} onClick={() => voteNet(n.area, op, st)}
-                      className="min-h-[44px] rounded-xl border-2 border-[#116149] bg-white text-sm font-bold">{STATUS_LABELS[lang][st]}{votes[`${n.area}-${op}`]?.[st] ? ` (${votes[`${n.area}-${op}`][st]})` : ''}</button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      ))}
-      </div>
-      <h3 className="mb-2 mt-6 text-xl font-bold">{t.pesco}</h3>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      {pesco.map((p) => (
-        <Card key={p.feeder}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div><h4 className="text-xl font-bold">{p.feeder}</h4><p className="text-base">{p.note}</p></div>
-            <Badge s={p.status} lang={lang} />
-          </div>
-          {authorised && (
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {['on', 'off', 'scheduled'].map((st) => (
-                <button key={st} onClick={() => setPesco(pesco.map((x) => x.feeder === p.feeder ? { ...x, status: st } : x))}
-                  className="min-h-[52px] rounded-2xl border-2 border-[#116149] bg-[#eef5f1] text-base font-bold">🔑 {STATUS_LABELS[lang][st]}</button>
-              ))}
-            </div>
-          )}
-        </Card>
-      ))}
-      </div>
-    </>
-  )
-}
-
-const FORM_TYPES = [
-  { id: 'domicile', fields: ['name', 'father', 'cnic', 'village', 'tehsil'] },
-  { id: 'complaint', fields: ['name', 'area', 'issue', 'detail'] },
-  { id: 'token', fields: ['name', 'age', 'doctor', 'problem'] },
-]
-
-function FormDraft({ t }) {
-  const [type, setType] = useState(FORM_TYPES[0])
-  const [fields, setFields] = useState({})
-  const [savedAt, setSavedAt] = useState(null)
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    db.drafts.get(type.id).then((row) => { setFields(row?.fields || {}); setSavedAt(row?.updatedAt || null) }).catch(() => {})
-  }, [type])
-
-  const save = async (next) => {
-    setFields(next)
-    const now = Date.now()
-    setSavedAt(now)
-    await db.drafts.put({ id: type.id, type: type.id, fields: next, updatedAt: now, synced: false }).catch(() => {})
-  }
-  const text = `${t.formTypes[type.id]} — Dir Sahulat\n` + type.fields.map((k) => `${t.fields[k]}: ${fields[k] || ''}`).join('\n')
-
-  return (
-    <>
-      <h2 className="mb-1 text-2xl font-bold">{t.formTitle}</h2>
-      <p className="mb-3 text-base">{t.formSub}</p>
-      <div className="mb-4 grid grid-cols-1 gap-2 min-[700px]:grid-cols-3">
-        {FORM_TYPES.map((ft) => (
-          <button key={ft.id} onClick={() => setType(ft)}
-            className={`min-h-[60px] rounded-2xl px-4 text-left text-lg font-bold ${type.id === ft.id ? 'bg-[#0b3d2e] text-white' : 'bg-white border-2 border-[#cfe0d6]'}`}>{t.formTypes[ft.id]}</button>
-        ))}
-      </div>
-      <Card>
-        <span className="inline-flex min-h-[40px] items-center rounded-full bg-[#fbeedd] px-3 text-base font-bold text-[#8a4d12]">
-          {savedAt ? t.savedOffline(new Date(savedAt).toLocaleTimeString()) : t.notSaved}
+        <span className="absolute right-0 z-30 mt-2 block w-72 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-[#e2ece6]">
+          <span className="flex gap-2">
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t.authCode} autoComplete="off" className="min-h-[52px] w-full rounded-xl border border-[#dbe7e0] px-3 text-base outline-none" />
+            <button onClick={() => { const s = scopeForCode(code); if (s) { saveAuth(s); setOpen(false); setErr('') } else setErr(t.wrong) }} className="min-h-[52px] shrink-0 rounded-xl bg-[#147a5a] px-4 font-extrabold text-white">OK</button>
+          </span>
+          {err && <span className="mt-2 block text-base font-bold text-[#c0392b]">{err}</span>}
         </span>
-        <div className="mt-3 space-y-3">
-          {type.fields.map((k) => (
-            <label key={k} className="block">
-              <span className="mb-1 block text-lg font-bold">{t.fields[k]}</span>
-              <input value={fields[k] || ''} onChange={(e) => save({ ...fields, [k]: e.target.value })}
-                className="min-h-[60px] w-full rounded-2xl border-2 border-[#cfe0d6] bg-white px-3 text-lg" autoComplete="off" />
-            </label>
-          ))}
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <a target="_blank" rel="noreferrer" href={wa(text)}
-            className="flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-lg font-bold text-white">
-            <MessageCircle size={22} /> {t.waSend}
-          </a>
-          <button onClick={async () => { await navigator.clipboard?.writeText(text).catch(() => {}); setCopied(true) }}
-            className="flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#116149] text-lg font-bold text-white">
-            <Copy size={22} /> {copied ? t.copied : t.copy}
-          </button>
-        </div>
-      </Card>
-    </>
-  )
-}
-
-function Emergency({ t }) {
-  return (
-    <>
-      <h2 className="mb-1 text-2xl font-bold">{t.emergencyTitle}</h2>
-      <p className="mb-4 text-base">{t.emergencySub}</p>
-      <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
-        {EMERGENCY.map((e) => (
-          <a key={e.label} href={`tel:${e.tel}`}
-            className="flex min-h-[92px] items-center gap-3 rounded-3xl bg-[#c0392b] p-4 text-white shadow active:bg-[#a93226]">
-            <span className="text-5xl">{e.icon}</span>
-            <span className="flex-1"><span className="block text-2xl font-bold">{e.label}</span><span className="text-base">{e.sub}</span></span>
-            <Phone size={34} />
-          </a>
-        ))}
-      </div>
-      <h3 className="mb-2 mt-6 text-xl font-bold">{t.stores}</h3>
-      {STORES.map((s) => (
-        <Card key={s.name}><h4 className="text-xl font-bold">{s.name}</h4><p className="text-base">{s.note}</p><p className="text-base">📍 {s.landmark}</p></Card>
-      ))}
-      <h3 className="mb-2 mt-6 text-xl font-bold">{t.transport}</h3>
-      {TRANSPORT.map((tr) => (
-        <Card key={tr.route}><h4 className="text-xl font-bold">{tr.route}</h4><p className="text-base">🕐 {tr.time}</p><p className="text-base">💰 {tr.fare} — {t.confirmAdda}</p></Card>
-      ))}
-    </>
+      )}
+    </span>
   )
 }
