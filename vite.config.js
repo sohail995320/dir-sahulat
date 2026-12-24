@@ -23,9 +23,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'audio/*.mp3'],
       manifest: {
-        name: 'Dir Sahulat — دیر سہولت',
-        short_name: 'Dir Sahulat',
-        description: 'Offline-first help for Lower & Upper Dir: offices, documents, doctors, roads, emergency.',
+        name: 'Sahulat — سہولت',
+        short_name: 'Sahulat',
+        description: 'Har sahulat, ek jagah — doctors, pharmacy, food, grocery and home services across Pakistan.',
         lang: 'ur',
         dir: 'ltr',
         start_url: '.',

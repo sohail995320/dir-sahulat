@@ -38,15 +38,15 @@ const statusStyle = {
 const todayKey = () => new Date().toISOString().slice(0, 10)
 
 export default function App() {
-  const [lang, setLang] = useState(() => localStorage.getItem('ds-lang') || 'ps')
+  const [lang, setLang] = useState(() => { const saved = localStorage.getItem('ds-lang'); return saved === 'en' ? 'en' : 'ur' })
   const [city, setCity] = useState('Timergara')
   const [query, setQuery] = useState('')
   const [spec, setSpec] = useState('All')
   const [doctors, setDoctors] = useState(DOCTORS)
   const [selected, setSelected] = useState(null)
   const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
-  const t = L[lang] || L.ps
-  const installT = STRINGS[lang] || STRINGS.ps
+  const t = L[lang] || L.ur
+  const installT = STRINGS[lang] || STRINGS.ur
 
   const saveAuth = (a) => { setAuth(a); a ? localStorage.setItem('ds-auth', a) : localStorage.removeItem('ds-auth') }
   const setLangSave = (l) => { setLang(l); localStorage.setItem('ds-lang', l) }
@@ -79,7 +79,7 @@ export default function App() {
           <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
             <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" className="h-11 w-11 rounded-xl" />
             <span className="leading-tight">
-              <span className="block text-xl font-extrabold tracking-tight">Dir Sahulat <span className="font-bold text-emerald-200">دیر سہولت</span></span>
+              <span className="block text-xl font-extrabold tracking-tight">Sahulat <span className="font-bold text-emerald-200">سہولت</span></span>
               <span className="block text-xs text-emerald-100/80">{t.tagline} • Sahulat</span>
             </span>
           </a>
@@ -95,7 +95,7 @@ export default function App() {
             <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
-            {[['ps', 'پښتو'], ['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
+            {[['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
               <button key={l} onClick={() => setLangSave(l)} className={`min-h-[44px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
             ))}
           </div>
@@ -170,13 +170,13 @@ export default function App() {
                 <h3 className="text-2xl font-extrabold lg:text-3xl">{t.partner}</h3>
                 <p className="mt-2 text-lg text-white/80">{t.partnerSub}</p>
               </div>
-              <a href={`https://wa.me/?text=${encodeURIComponent('Assalam-o-Alaikum, main apna clinic Dir Sahulat (Sahulat) par list karna chahta hoon.')}`} target="_blank" rel="noreferrer"
+              <a href={`https://wa.me/?text=${encodeURIComponent('Assalam-o-Alaikum, main apna clinic Sahulat par list karna chahta hoon.')}`} target="_blank" rel="noreferrer"
                 className="flex min-h-[56px] items-center gap-2 rounded-full bg-[#f4c542] px-7 text-lg font-extrabold text-[#10231b]">
                 <BadgeCheck size={22} /> {t.join}
               </a>
             </section>
 
-            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v11 — Marketplace)</span></p>
+            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v12 — Sahulat)</span></p>
           </>
         )}
       </main>
@@ -184,7 +184,7 @@ export default function App() {
       <footer className="bg-[#0b3d2e] text-emerald-50">
         <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 lg:px-8">
           <div>
-            <p className="text-xl font-extrabold">Dir Sahulat دیر سہولت</p>
+            <p className="text-xl font-extrabold">Sahulat سہولت</p>
             <p className="mt-2 text-emerald-100/80">{t.tagline}. Lower Dir • Upper Dir — jald poora Pakistan.</p>
           </div>
           <div>
@@ -194,7 +194,7 @@ export default function App() {
           <div>
             <p className="font-extrabold">Cities</p>
             <p className="mt-2 text-emerald-100/80">{CITIES.join(' • ')}</p>
-            <p className="mt-3 text-emerald-100/80">پښتو | اردو | EN</p>
+            <p className="mt-3 text-emerald-100/80">اردو | EN</p>
           </div>
         </div>
         <div className="border-t border-white/10 py-4 text-center text-sm text-emerald-100/70">© 2026 Sahulat — Har sahulat, ek jagah.</div>
@@ -227,7 +227,7 @@ function DoctorCard({ d, t, onOpen }) {
           className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-base font-extrabold text-white">
           <MessageCircle size={20} /> {t.token}
         </a>
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${d.name} — ${d.hospital}, ${d.days} ${d.timing}. Aaj: ${t.status[d.todayStatus]}. Dir Sahulat par dekhein.`)}`} target="_blank" rel="noreferrer" aria-label={t.share}
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${d.name} — ${d.hospital}, ${d.days} ${d.timing}. Aaj: ${t.status[d.todayStatus]}. Sahulat par dekhein.`)}`} target="_blank" rel="noreferrer" aria-label={t.share}
           className="flex min-h-[52px] w-14 items-center justify-center rounded-2xl bg-[#e3f2ea] text-[#0b3d2e]">
           <Share2 size={20} />
         </a>
