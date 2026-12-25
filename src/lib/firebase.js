@@ -73,3 +73,66 @@ export async function submitAppointment(a) {
     return true
   } catch { return false }
 }
+
+let authPromise = null
+async function getAuthSvc() {
+  const db = await getDb(); if (!db) return null
+  if (!authPromise) authPromise = (async () => {
+    const { getApp } = await import('firebase/app')
+    const { getAuth } = await import('firebase/auth')
+    return getAuth(getApp())
+  })()
+  return authPromise
+}
+export async function clinicSignIn(email, password) {
+  const auth = await getAuthSvc(); if (!auth) throw new Error('no-firebase')
+  const { signInWithEmailAndPassword } = await import('firebase/auth')
+  const cred = await signInWithEmailAndPassword(auth, email, password)
+  return cred.user
+}
+export async function clinicSignUp(email, password) {
+  const auth = await getAuthSvc(); if (!auth) throw new Error('no-firebase')
+  const { createUserWithEmailAndPassword } = await import('firebase/auth')
+  const cred = await createUserWithEmailAndPassword(auth, email, password)
+  return cred.user
+}
+export async function clinicSignOut() {
+  const auth = await getAuthSvc(); if (!auth) return
+  const { signOut } = await import('firebase/auth'); await signOut(auth)
+}
+export async function onClinicUser(cb) {
+  const auth = await getAuthSvc(); if (!auth) { cb(null); return () => {} }
+  const { onAuthStateChanged } = await import('firebase/auth')
+  return onAuthStateChanged(auth, cb)
+}
+export async function fetchClinicProfile(uid) {
+  const db = await getDb(); if (!db) return null
+  try {
+    const { doc, getDoc } = await import('firebase/firestore')
+    const snap = await getDoc(doc(db, 'clinicUsers', uid))
+    return snap.exists() ? snap.data() : null
+  } catch { return null }
+}
+export async function updateDoctorStatusLive(id, status) {
+  const db = await getDb(); if (!db) return false
+  try {
+    const { doc, updateDoc } = await import('firebase/firestore')
+    await updateDoc(doc(db, 'doctors', id), { todayStatus: status, updatedAt: new Date().toISOString(), updatedDay: new Date().toISOString().slice(0,10) })
+    return true
+  } catch { return false }
+}
+export async function fetchClinicAppointments(doctorId) {
+  const db = await getDb(); if (!db) return []
+  try {
+    const { collection, query, where, getDocs } = await import('firebase/firestore')
+    const snap = await getDocs(query(collection(db, 'appointments'), where('doctorId', '==', doctorId)))
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a,b) => String(a.date+a.slot).localeCompare(String(b.date+b.slot)))
+  } catch { return [] }
+}
+export async function setAppointmentStatus(id, status) {
+  const db = await getDb(); if (!db) return false
+  try {
+    const { doc, updateDoc } = await import('firebase/firestore')
+    await updateDoc(doc(db, 'appointments', id), { status }); return true
+  } catch { return false }
+}

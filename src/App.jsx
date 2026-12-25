@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
 import { scopeForCode, canUpdate } from './lib/auth.js'
-import { fetchLive, submitAppointment } from './lib/firebase.js'
+import { fetchLive, submitAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -49,6 +49,9 @@ export default function App() {
   const [appts, setAppts] = useState(() => { try { return JSON.parse(localStorage.getItem('sahulat-appts') || '[]') } catch { return [] } })
   const saveAppts = (a) => { setAppts(a); localStorage.setItem('sahulat-appts', JSON.stringify(a)) }
   const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
+  const [clinicUser, setClinicUser] = useState(null)
+  const [clinicProfile, setClinicProfile] = useState(null)
+  const [showClinic, setShowClinic] = useState(false)
   const t = L[lang] || L.ur
   const installT = STRINGS[lang] || STRINGS.ur
 
@@ -60,6 +63,9 @@ export default function App() {
       const live = await fetchLive('doctors').catch(() => null)
       if (live?.length) setDoctors(live)
     })()
+    let unsub = () => {}
+    onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }).then((f) => { unsub = f })
+    return () => unsub()
   }, [])
 
   const visible = useMemo(() => {
@@ -98,7 +104,8 @@ export default function App() {
             </select>
             <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
-          <button onClick={() => { setShowMy(true); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.length ? ` (${appts.length})` : ''}</button>
+          <button onClick={() => { setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 Clinic</button>
+          <button onClick={() => { setShowMy(true); setShowClinic(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.length ? ` (${appts.length})` : ''}</button>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
               <button key={l} onClick={() => setLangSave(l)} className={`min-h-[44px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
@@ -119,7 +126,9 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 lg:px-8">
-        {booking ? (
+        {showClinic ? (
+          <ClinicPanel t={t} user={clinicUser} profile={clinicProfile} doctors={doctors} onBack={() => setShowClinic(false)} onStatus={async (id, st) => { updateDoctor(id, st); await updateDoctorStatusLive(id, st) }} />
+        ) : booking ? (
           <BookingForm d={booking} t={t} onBack={() => setBooking(null)} onBook={(a) => saveAppts([a, ...appts])} />
         ) : showMy ? (
           <MyAppointments appts={appts} t={t} onBack={() => setShowMy(false)} onCancel={(id) => saveAppts(appts.filter((a) => a.id !== id))} />
@@ -185,7 +194,7 @@ export default function App() {
               </a>
             </section>
 
-            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v14 — Firebase live)</span></p>
+            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v15 — Clinic login)</span></p>
           </>
         )}
       </main>
@@ -404,6 +413,72 @@ function MyAppointments({ appts, t, onBack, onCancel }) {
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+
+function ClinicPanel({ t, user, profile, doctors, onBack, onStatus }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [err, setErr] = useState('')
+  const [appts, setAppts] = useState([])
+  const myDoctor = profile ? doctors.find((d) => d.id === profile.doctorId) : null
+  useEffect(() => { if (profile?.doctorId) fetchClinicAppointments(profile.doctorId).then(setAppts) }, [profile?.doctorId])
+  const act = async (fn) => { setErr(''); try { await fn(email.trim(), password) } catch (e) { setErr(String(e?.code || e?.message || 'error')) } }
+  return (
+    <div className="mx-auto mt-5 max-w-2xl">
+      <button onClick={onBack} className="flex min-h-[52px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold shadow-sm"><ArrowLeft size={22} /> {t.back}</button>
+      <div className="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e2ece6]">
+        <h2 className="text-2xl font-extrabold">🔑 Clinic Login</h2>
+        {!user ? (
+          <>
+            <p className="mt-1 text-base text-[#5b6f66]">Sirf authorised clinic staff ke liye. Account Sahulat admin approve karta hai.</p>
+            <label className="mt-4 block font-extrabold">Email</label>
+            <input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+            <label className="mt-3 block font-extrabold">Password</label>
+            <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+            {err && <p className="mt-2 font-bold text-[#c0392b]">{err}</p>}
+            <button onClick={() => act(clinicSignIn)} className="mt-5 min-h-[60px] w-full rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white">Login</button>
+            <button onClick={() => act(clinicSignUp)} className="mt-2 min-h-[56px] w-full rounded-2xl bg-[#e3f2ea] text-lg font-extrabold text-[#0b3d2e]">Naya clinic account banayein</button>
+          </>
+        ) : !profile ? (
+          <>
+            <p className="mt-2 text-lg">✅ Login ho gaya: <b>{user.email}</b></p>
+            <p className="mt-2 rounded-2xl bg-[#fbeedd] p-4 text-base font-bold text-[#b45f06]">⏳ Admin approval pending hai. Sohail (admin) aapke account ko doctor se link karega, phir dashboard khulega.</p>
+            <p className="mt-2 break-all text-sm text-[#5b6f66]">Account ID: {user.uid}</p>
+            <button onClick={() => clinicSignOut()} className="mt-4 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Logout</button>
+          </>
+        ) : (
+          <>
+            <p className="mt-1 text-lg">Assalam-o-Alaikum, <b>{profile.clinicName || user.email}</b></p>
+            {myDoctor && (
+              <div className="mt-4 rounded-2xl bg-[#0b3d2e] p-4 text-white">
+                <p className="font-extrabold">{myDoctor.name} — {myDoctor.hospital}</p>
+                <p className="mb-3 mt-1 text-emerald-100/80">{t.setStatus}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {['available', 'rush', 'leave', 'closed'].map((st) => (
+                    <button key={st} onClick={() => onStatus(myDoctor.id, st)} className={`min-h-[56px] rounded-2xl font-extrabold ${myDoctor.todayStatus === st ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/15'}`}>{t.status[st]}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <h3 className="mt-6 text-xl font-extrabold">📅 Appointments ({appts.length})</h3>
+            {appts.length === 0 ? <p className="mt-2 text-[#5b6f66]">Abhi koi appointment nahi.</p> : appts.map((a) => (
+              <article key={a.id} className="mt-3 rounded-2xl bg-[#f4f7f5] p-4">
+                <p><b>{a.token}</b> • {a.dateLabel} • {a.slot} • <span className="font-extrabold">{a.status}</span></p>
+                <p>👤 {a.name} • 📱 {a.phone}{a.reason ? ` • ${a.reason}` : ''}</p>
+                <div className="mt-2 flex gap-2">
+                  <button onClick={async () => { if (await setAppointmentStatus(a.id, 'confirmed')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'confirmed' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#147a5a] font-extrabold text-white">✅ Confirm</button>
+                  <button onClick={async () => { if (await setAppointmentStatus(a.id, 'cancelled')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'cancelled' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Cancel</button>
+                  <a href={`https://wa.me/${String(a.phone).replace(/\D/g, '').replace(/^0/, '92')}`} target="_blank" rel="noreferrer" className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#e3f2ea] font-extrabold text-[#0b3d2e]">WhatsApp</a>
+                </div>
+              </article>
+            ))}
+            <button onClick={() => clinicSignOut()} className="mt-5 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Logout</button>
+          </>
+        )}
+      </div>
     </div>
   )
 }
