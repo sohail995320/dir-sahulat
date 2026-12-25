@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
-import { fetchLive, submitAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, submitClinicRegistration } from './lib/firebase.js'
+import { fetchLive, submitAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -389,8 +389,8 @@ function MyAppointments({ appts, t, onBack, onCancel }) {
 
 
 const CL = {
-  ur: { title:'کلینک لاگ اِن', sub:'صرف مجاز کلینک عملہ کے لیے', email:'ای میل', password:'پاس ورڈ', login:'لاگ اِن کریں', register:'نیا کلینک رجسٹر کریں', haveAccount:'پہلے سے اکاؤنٹ ہے؟ لاگ اِن کریں', clinicName:'کلینک کا نام', doctorName:'ڈاکٹر کا نام', specialty:'شعبہ', city:'شہر', address:'کلینک کا پتہ', whatsapp:'کلینک واٹس ایپ نمبر', fee:'فیس (روپے)', days:'دن (مثلاً: پیر تا ہفتہ)', timing:'اوقات (مثلاً: شام 4 تا 9)', confirmPassword:'پاس ورڈ دوبارہ لکھیں', submitReg:'رجسٹریشن جمع کریں', regDone:'رجسٹریشن جمع ہو گئی!', regDoneSub:'Sahulat ٹیم جانچ کر کے آپ کا کلینک فعال کرے گی۔ منظوری کے بعد اسی ای میل/پاس ورڈ سے لاگ اِن کریں۔', pending:'منظوری باقی ہے', pendingSub:'آپ کا اکاؤنٹ ابھی کسی ڈاکٹر سے منسلک نہیں۔ Admin منظوری کے بعد ڈیش بورڈ کھلے گا۔', logout:'لاگ آؤٹ', fillAll:'تمام خانے پُر کریں اور پاس ورڈ ملائیں', appointments:'اپائنٹمنٹس', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔', confirm:'تصدیق کریں', cancel:'منسوخ', greeting:'السلام علیکم', accountId:'اکاؤنٹ آئی ڈی', errWhatsapp:'واٹس ایپ نمبر مکمل لکھیں — کم از کم 10 ہندسے (مثلاً 03xx-xxxxxxx)', errPassword:'پاس ورڈ کم از کم 6 حروف اور دونوں ایک جیسے ہوں', errEmail:'درست ای میل لکھیں', emailPh:'example@gmail.com', passHint:'کم از کم 6 حروف — حروف اور ہندسے ملائیں', passPh:'پاس ورڈ لکھیں', show:'دکھائیں', hide:'چھپائیں' },
-  en: { title:'Clinic Login', sub:'Authorised clinic staff only', email:'Email', password:'Password', login:'Login', register:'Register New Clinic', haveAccount:'Already have an account? Login', clinicName:'Clinic name', doctorName:'Doctor name', specialty:'Specialty', city:'City', address:'Clinic address', whatsapp:'Clinic WhatsApp number', fee:'Fee (Rs)', days:'Days (e.g. Mon–Sat)', timing:'Timing (e.g. 4pm – 9pm)', confirmPassword:'Confirm password', submitReg:'Submit Registration', regDone:'Registration submitted!', regDoneSub:'Sahulat team will verify and activate your clinic. After approval, login with the same email/password.', pending:'Approval pending', pendingSub:'Your account is not linked to a doctor yet. Dashboard opens after admin approval.', logout:'Logout', fillAll:'Fill all fields and match passwords', appointments:'Appointments', noAppts:'No appointments yet.', confirm:'Confirm', cancel:'Cancel', greeting:'Assalam-o-Alaikum', accountId:'Account ID', errWhatsapp:'Enter full WhatsApp number — at least 10 digits (e.g. 03xx-xxxxxxx)', errPassword:'Password must be 6+ characters and both must match', errEmail:'Enter a valid email', emailPh:'example@gmail.com', passHint:'At least 6 characters — mix letters and numbers', passPh:'Enter password', show:'Show', hide:'Hide' },
+  ur: { title:'کلینک لاگ اِن', sub:'صرف مجاز کلینک عملہ کے لیے', email:'ای میل', password:'پاس ورڈ', login:'لاگ اِن کریں', register:'نیا کلینک رجسٹر کریں', haveAccount:'پہلے سے اکاؤنٹ ہے؟ لاگ اِن کریں', clinicName:'کلینک کا نام', doctorName:'ڈاکٹر کا نام', specialty:'شعبہ', city:'شہر', address:'کلینک کا پتہ', whatsapp:'کلینک واٹس ایپ نمبر', fee:'فیس (روپے)', days:'دن (مثلاً: پیر تا ہفتہ)', timing:'اوقات (مثلاً: شام 4 تا 9)', confirmPassword:'پاس ورڈ دوبارہ لکھیں', submitReg:'رجسٹریشن جمع کریں', regDone:'رجسٹریشن جمع ہو گئی!', regDoneSub:'Sahulat ٹیم جانچ کر کے آپ کا کلینک فعال کرے گی۔ منظوری کے بعد اسی ای میل/پاس ورڈ سے لاگ اِن کریں۔', pending:'منظوری باقی ہے', pendingSub:'آپ کا اکاؤنٹ ابھی کسی ڈاکٹر سے منسلک نہیں۔ Admin منظوری کے بعد ڈیش بورڈ کھلے گا۔', logout:'لاگ آؤٹ', fillAll:'تمام خانے پُر کریں اور پاس ورڈ ملائیں', appointments:'اپائنٹمنٹس', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔', confirm:'تصدیق کریں', cancel:'منسوخ', greeting:'السلام علیکم', accountId:'اکاؤنٹ آئی ڈی', errWhatsapp:'واٹس ایپ نمبر مکمل لکھیں — کم از کم 10 ہندسے (مثلاً 03xx-xxxxxxx)', errPassword:'پاس ورڈ کم از کم 6 حروف اور دونوں ایک جیسے ہوں', errEmail:'درست ای میل لکھیں', emailPh:'example@gmail.com', passHint:'کم از کم 6 حروف — حروف اور ہندسے ملائیں', passPh:'پاس ورڈ لکھیں', show:'دکھائیں', hide:'چھپائیں', tokenSettings:'ٹوکن نمبر خود منتخب کریں', tokenPrefix:'ٹوکن حرف (مثلاً A)', nextToken:'اگلا ٹوکن نمبر', walkIn:'آنے والے مریض کو ٹوکن دیں', walkInName:'مریض کا نام (اختیاری)', issueToken:'ٹوکن جاری کریں', assignToken:'ٹوکن لگائیں', issued:'ٹوکن جاری ہو گیا' },
+  en: { title:'Clinic Login', sub:'Authorised clinic staff only', email:'Email', password:'Password', login:'Login', register:'Register New Clinic', haveAccount:'Already have an account? Login', clinicName:'Clinic name', doctorName:'Doctor name', specialty:'Specialty', city:'City', address:'Clinic address', whatsapp:'Clinic WhatsApp number', fee:'Fee (Rs)', days:'Days (e.g. Mon–Sat)', timing:'Timing (e.g. 4pm – 9pm)', confirmPassword:'Confirm password', submitReg:'Submit Registration', regDone:'Registration submitted!', regDoneSub:'Sahulat team will verify and activate your clinic. After approval, login with the same email/password.', pending:'Approval pending', pendingSub:'Your account is not linked to a doctor yet. Dashboard opens after admin approval.', logout:'Logout', fillAll:'Fill all fields and match passwords', appointments:'Appointments', noAppts:'No appointments yet.', confirm:'Confirm', cancel:'Cancel', greeting:'Assalam-o-Alaikum', accountId:'Account ID', errWhatsapp:'Enter full WhatsApp number — at least 10 digits (e.g. 03xx-xxxxxxx)', errPassword:'Password must be 6+ characters and both must match', errEmail:'Enter a valid email', emailPh:'example@gmail.com', passHint:'At least 6 characters — mix letters and numbers', passPh:'Enter password', show:'Show', hide:'Hide', tokenSettings:'Assign token numbers yourself', tokenPrefix:'Token letter (e.g. A)', nextToken:'Next token number', walkIn:'Give token to walk-in patient', walkInName:'Patient name (optional)', issueToken:'Issue Token', assignToken:'Assign Token', issued:'Token issued' },
 }
 
 function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
@@ -401,6 +401,12 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
   const [password, setPassword] = useState('')
   const [err, setErr] = useState('')
   const [appts, setAppts] = useState([])
+  const [tokPrefix, setTokPrefix] = useState(() => localStorage.getItem('sahulat-tok-prefix') || 'A')
+  const [tokNext, setTokNext] = useState(() => Number(localStorage.getItem('sahulat-tok-next') || 1))
+  const [walkName, setWalkName] = useState('')
+  const [issued, setIssued] = useState('')
+  const saveTok = (pre, nxt) => { setTokPrefix(pre); setTokNext(nxt); localStorage.setItem('sahulat-tok-prefix', pre); localStorage.setItem('sahulat-tok-next', String(nxt)) }
+  const takeToken = () => { const tok = `${tokPrefix}-${tokNext}`; saveTok(tokPrefix, tokNext + 1); return tok }
   const [form, setForm] = useState({ clinicName:'', doctorName:'', specialty:'Medical', city:'Timergara', address:'', whatsapp:'', fee:'', days:'', timing:'', confirmPassword:'' })
   const [regDone, setRegDone] = useState(false)
   const myDoctor = profile ? doctors.find((d) => d.id === profile.doctorId) : null
@@ -500,6 +506,17 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
                 </div>
               </div>
             )}
+            <div className="mt-4 rounded-2xl bg-[#f4f7f5] p-4">
+              <p className="font-extrabold">🎟️ {c.tokenSettings}</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <div><label className={lab}>{c.tokenPrefix}</label><input value={tokPrefix} onChange={(e) => saveTok(e.target.value.toUpperCase().slice(0,3), tokNext)} className={inp} /></div>
+                <div><label className={lab}>{c.nextToken}</label><input value={tokNext} onChange={(e) => saveTok(tokPrefix, Math.max(1, Number(e.target.value) || 1))} inputMode="numeric" className={inp} /></div>
+              </div>
+              <label className={lab}>{c.walkIn} — {c.walkInName}</label>
+              <div className="flex gap-2"><input value={walkName} onChange={(e) => setWalkName(e.target.value)} className={inp} />
+              <button onClick={async () => { const tok = takeToken(); await submitAppointment({ doctorId: profile.doctorId, doctor: myDoctor?.name || profile.clinicName, hospital: myDoctor?.hospital || '', token: tok, name: walkName.trim() || 'Walk-in', phone: '03000000000', dateLabel: new Date().toDateString(), slot: 'Walk-in', reason: '', status: 'pending' }); setIssued(tok); setWalkName(''); fetchClinicAppointments(profile.doctorId).then(setAppts) }} className="min-h-[52px] shrink-0 rounded-xl bg-[#f4c542] px-4 font-extrabold text-[#10231b]">🎟️ {c.issueToken}</button></div>
+              {issued && <p className="mt-2 text-xl font-extrabold text-[#0f7a5c]">✅ {c.issued}: {issued}</p>}
+            </div>
             <h3 className="mt-6 text-xl font-extrabold">📅 {c.appointments} ({appts.length})</h3>
             {appts.length === 0 ? <p className="mt-2 text-[#5b6f66]">{c.noAppts}</p> : appts.map((a) => (
               <article key={a.id} className="mt-3 rounded-2xl bg-[#f4f7f5] p-4">
@@ -508,6 +525,7 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
                 <div className="mt-2 flex gap-2">
                   <button onClick={async () => { if (await setAppointmentStatus(a.id, 'confirmed')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'confirmed' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#147a5a] font-extrabold text-white">✅ {c.confirm}</button>
                   <button onClick={async () => { if (await setAppointmentStatus(a.id, 'cancelled')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'cancelled' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.cancel}</button>
+                  <button onClick={async () => { const tok = takeToken(); if (await setAppointmentToken(a.id, tok)) setAppts(appts.map((x) => x.id === a.id ? { ...x, token: tok } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#f4c542] font-extrabold text-[#10231b]">🎟️ {c.assignToken}</button>
                   <a href={`https://wa.me/${String(a.phone).replace(/\D/g, '').replace(/^0/, '92')}`} target="_blank" rel="noreferrer" className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#e3f2ea] font-extrabold text-[#0b3d2e]">WhatsApp</a>
                 </div>
               </article>
