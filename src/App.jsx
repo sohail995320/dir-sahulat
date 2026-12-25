@@ -59,12 +59,16 @@ export default function App() {
   const setLangSave = (l) => { setLang(l); localStorage.setItem('ds-lang', l) }
 
   useEffect(() => {
-    ;(async () => {
+    // Fast first paint: seed doctors render instantly; live Firebase loads after idle.
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200))
+    idle(async () => {
       const live = await fetchLive('doctors').catch(() => null)
       if (live?.length) setDoctors(live)
-    })()
+    })
     let unsub = () => {}
-    onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }).then((f) => { unsub = f })
+    if (localStorage.getItem('sahulat-clinic') === '1') {
+      onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }).then((f) => { unsub = f })
+    }
     return () => unsub()
   }, [])
 
@@ -104,7 +108,7 @@ export default function App() {
             </select>
             <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
-          <button onClick={() => { setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 Clinic</button>
+          <button onClick={() => { localStorage.setItem('sahulat-clinic', '1'); onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }); setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 Clinic</button>
           <button onClick={() => { setShowMy(true); setShowClinic(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.length ? ` (${appts.length})` : ''}</button>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
