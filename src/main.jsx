@@ -9,5 +9,5 @@ createRoot(document.getElementById('root')).render(
 
 // Service worker (offline shell + audio). No-op in dev.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {})
+  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true, onNeedRefresh() { location.reload() } })).catch(() => {})
 }

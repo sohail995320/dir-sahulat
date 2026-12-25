@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
-import { fetchLive, submitAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration } from './lib/firebase.js'
+import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -135,9 +135,9 @@ export default function App() {
         {showClinic ? (
           <ClinicPanel t={t} lang={lang} user={clinicUser} profile={clinicProfile} profileLoading={profileLoading} doctors={doctors} onBack={() => setShowClinic(false)} onStatus={async (id, st) => { updateDoctor(id, st); await updateDoctorStatusLive(id, st) }} />
         ) : booking ? (
-          <BookingForm d={booking} t={t} onBack={() => setBooking(null)} onBook={(a) => saveAppts([a, ...appts])} />
+          <BookingForm d={booking} t={t} onBack={() => setBooking(null)} onBook={(a) => saveAppts(Array.isArray(a) ? [...a, ...appts.filter((x) => x.id !== a[0].id)] : [a, ...appts])} />
         ) : showMy ? (
-          <MyAppointments appts={appts} t={t} onBack={() => setShowMy(false)} onCancel={(id) => saveAppts(appts.filter((a) => a.id !== id))} />
+          <MyAppointments appts={appts} t={t} onBack={() => setShowMy(false)} onCancel={(id) => saveAppts(appts.filter((a) => a.id !== id))} onRefresh={(id, live) => saveAppts(appts.map((a) => a.id === id ? { ...a, token: live.token, status: live.status } : a))} />
         ) : selected ? (
           <DoctorDetail d={selected} t={t} auth={auth} onBack={() => setSelected(null)} onUpdate={updateDoctor} onBook={() => { setBooking(selected); window.scrollTo(0,0) }} />
         ) : (
@@ -314,7 +314,7 @@ function BookingForm({ d, t, onBack, onBook }) {
     if (!name.trim() || phone.replace(/\D/g, '').length < 10 || !slot) { setErr(t.fillAll); return }
     localStorage.setItem('sahulat-name', name.trim()); localStorage.setItem('sahulat-phone', phone.trim())
     const appt = { id: Date.now(), token: 'S-' + String(Date.now()).slice(-4), doctorId: d.id, doctor: d.name, hospital: d.hospital, specialty: d.specialty, fee: d.fee || '', name: name.trim(), phone: phone.trim(), date: days[day].toISOString().slice(0, 10), dateLabel: dayLabel(days[day], day), slot, reason: reason.trim() }
-    onBook(appt); setDone(appt); window.scrollTo(0, 0); submitAppointment(appt).then((ok) => setDone((cur) => (cur && cur.id === appt.id ? { ...cur, live: ok } : cur)))
+    onBook(appt); setDone(appt); window.scrollTo(0, 0); submitAppointment(appt).then((docId) => { if (docId) { const upd = { ...appt, docId, live: true }; onBook([upd]); setDone(upd) } })
   }
   if (done) return (
     <div className="mx-auto mt-5 max-w-2xl">
@@ -364,7 +364,8 @@ function BookingForm({ d, t, onBack, onBook }) {
   )
 }
 
-function MyAppointments({ appts, t, onBack, onCancel }) {
+function MyAppointments({ appts, t, onBack, onCancel, onRefresh }) {
+  useEffect(() => { appts.forEach(async (a) => { if (a.docId) { const live = await fetchAppointment(a.docId); if (live && (live.token !== a.token || live.status !== a.status)) onRefresh(a.id, live) } }) }, [])
   return (
     <div className="mx-auto mt-5 max-w-2xl">
       <button onClick={onBack} className="flex min-h-[52px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold shadow-sm"><ArrowLeft size={22} /> {t.back}</button>

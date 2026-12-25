@@ -64,14 +64,18 @@ export async function submitAppointment(a) {
   if (!db || !navigator.onLine) return false
   try {
     const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
-    await addDoc(collection(db, 'appointments'), {
+    const ref = await addDoc(collection(db, 'appointments'), {
       token: a.token, doctorId: a.doctorId, doctor: a.doctor, hospital: a.hospital,
       specialty: a.specialty || '', name: a.name, phone: a.phone, date: a.date,
       dateLabel: a.dateLabel, slot: a.slot, reason: a.reason || '',
       status: 'pending', createdAt: serverTimestamp(),
     })
-    return true
+    return ref.id
   } catch { return false }
+}
+export async function fetchAppointment(id) {
+  const db = await getDb(); if (!db || !id) return null
+  try { const { doc, getDoc } = await import('firebase/firestore'); const snap = await getDoc(doc(db, 'appointments', id)); return snap.exists() ? { id: snap.id, ...snap.data() } : null } catch { return null }
 }
 
 let authPromise = null
