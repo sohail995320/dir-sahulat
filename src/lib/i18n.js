@@ -90,7 +90,7 @@ export const STRINGS = {
     copy: 'کاپی کریں', copied: 'کاپی ہو گیا ✔',
     emergencyTitle: '🚨 ایمرجنسی', emergencySub: 'بڑا بٹن دبائیں — سیدھی کال لگے گی۔ بغیر نیٹ کے بھی۔',
     stores: '💊 رات / اتوار میڈیکل اسٹور + لیب', transport: '🚌 اڈا / ٹرانسپورٹ (تقریبی کرایہ)', confirmAdda: 'اڈے سے کنفرم کریں',
-    install: 'Dir Sahulat انسٹال کریں — بغیر نیٹ کے چلے گی', installBtn: 'انسٹال', later: 'بعد میں',
+    install: 'Sahulat سہولت انسٹال کریں — بغیر نیٹ کے چلے گی', installBtn: 'انسٹال', later: 'بعد میں',
     listen: '▶ سنیں (Suno)', stop: '⏹ روکیں', audioMissing: 'آڈیو ابھی نہیں — فون کی آواز سنائی دے گی۔',
   },
   en: {
@@ -136,7 +136,7 @@ export const STRINGS = {
     copy: 'Copy', copied: 'Copied ✔',
     emergencyTitle: '🚨 Emergency', emergencySub: 'Tap a big button — it calls directly. Works without internet.',
     stores: '💊 Night / Sunday Medical Stores + Labs', transport: '🚌 Adda / Transport (approx fare)', confirmAdda: 'confirm at adda',
-    install: 'Install Dir Sahulat — works without internet', installBtn: 'Install', later: 'Later',
+    install: 'Install Sahulat — works without internet', installBtn: 'Install', later: 'Later',
     listen: '▶ Listen (Suno)', stop: '⏹ Stop', audioMissing: 'Audio not added yet — using phone voice.',
   },
 }

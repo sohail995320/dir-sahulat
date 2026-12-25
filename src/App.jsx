@@ -25,8 +25,8 @@ const SPECIALTIES = ['All', 'Medical', 'Surgery', 'Children', 'Gyne', 'Eye', 'De
 
 const L = {
   ps: { tagline: 'هر سهولت، یو ځای', search: 'ډاکټر، کلینیک یا تخصص ولټوئ…', cats: { doctors: 'ډاکټران', pharmacy: 'درملتون', labs: 'لیب', food: 'خوړه', grocery: 'راشن', services: 'خدمتونه', offices: 'دفترونه', transport: 'ټرانسپورټ' }, soon: 'ژر راځي', hero: 'ډاکټر نن شته؟ له کوره له وتلو مخکې وګورئ', heroSub: 'یوازې باوري کلینیک خلک حالت تازه کوي — دروغ نشته.', availableToday: 'نن شته', allDoctors: 'ټول ډاکټران', fee: 'فیس', token: 'ټوکن په WhatsApp', share: 'شریک کړئ', verified: 'باوري', partner: 'کلینیک لرئ؟ له Sahulat سره یوځای شئ', partnerSub: 'خپل ډاکټر وړیا ولیکئ، هر سهار یو ټپ — ناروغان پخپله راځي.', join: 'پارټنر جوړ شئ', how: 'دا څنګه کار کوي', steps: ['ډاکټر ولټوئ', 'نننی حالت وګورئ', 'ټوکن واخلئ او لاړ شئ'], sample: 'دا نمونه (ټیسټ) معلومات دي — اصلي ډاکټران ژر راځي. له سفر مخکې تصدیق وکړئ.', noResult: 'ډاکټر ونه موندل شو. بل تخصص یا ښار وټاکئ.', back: 'بیرته', authLogin: 'باوري کس یاست؟ کوډ واچوئ', authCode: 'کوډ', authOn: 'باوري حالت چالان دی', authOff: 'بند کړئ', wrong: 'کوډ سم نه دی', updated: 'تازه شو', noUpdate: 'نن تازه معلومات نشته — عادي وخت وګورئ', status: { available: '🟢 نن شته', rush: '🟠 ګڼه ګوڼه', leave: '🔴 نن رخصت', closed: '🔴 بند دی' }, setStatus: 'حالت وټاکئ:' },
-  ur: { tagline: 'ہر سہولت، ایک جگہ', search: 'ڈاکٹر، کلینک یا شعبہ تلاش کریں…', cats: { doctors: 'ڈاکٹرز', pharmacy: 'فارمیسی', labs: 'لیب', food: 'کھانا', grocery: 'راشن', services: 'خدمات', offices: 'دفاتر', transport: 'ٹرانسپورٹ' }, soon: 'جلد آ رہا ہے', hero: 'ڈاکٹر آج موجود ہے؟ گھر سے نکلنے سے پہلے دیکھیں', heroSub: 'صرف مجاز کلینک عملہ حالت تازہ کرتا ہے — جھوٹ نہیں۔', availableToday: 'آج موجود', allDoctors: 'تمام ڈاکٹرز', fee: 'فیس', token: 'WhatsApp پر ٹوکن', share: 'شیئر کریں', verified: 'تصدیق شدہ', partner: 'کلینک ہے؟ Sahulat سے جڑیں', partnerSub: 'اپنا ڈاکٹر مفت درج کریں، ہر صبح ایک ٹیپ — مریض خود آئیں گے۔', join: 'پارٹنر بنیں', how: 'یہ کیسے کام کرتا ہے', steps: ['ڈاکٹر تلاش کریں', 'آج کی حالت دیکھیں', 'اپائنٹمنٹ بک کریں اور جائیں'], sample: 'یہ نمونہ (ٹیسٹ) معلومات ہیں — اصل ڈاکٹرز جلد آ رہے ہیں۔ سفر سے پہلے تصدیق کریں۔', noResult: 'ڈاکٹر نہیں ملا۔ دوسرا شعبہ یا شہر منتخب کریں۔', back: 'واپس', authLogin: 'مجاز فرد ہیں؟ کوڈ درج کریں', authCode: 'کوڈ', authOn: 'مجاز موڈ آن ہے', authOff: 'بند کریں', wrong: 'کوڈ درست نہیں', updated: 'تازہ ہوا', noUpdate: 'آج تازہ معلومات نہیں — معمول کا وقت دیکھیں', status: { available: '🟢 آج موجود', rush: '🟠 رش ہے', leave: '🔴 آج چھٹی', closed: '🔴 بند ہے' }, setStatus: 'حالت منتخب کریں:', book:'اپائنٹمنٹ بک کریں', myAppts:'میری اپائنٹمنٹس', patientName:'مریض کا نام', phone:'موبائل نمبر', chooseDay:'دن منتخب کریں', chooseTime:'وقت منتخب کریں', reason:'بیماری / وجہ (اختیاری)', confirmBook:'بکنگ پکی کریں', booked:'اپائنٹمنٹ بک ہو گئی!', tokenNo:'ٹوکن نمبر', sendClinic:'کلینک کو WhatsApp پر بھیجیں', cancel:'منسوخ کریں', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔ ڈاکٹر منتخب کر کے بک کریں۔', fillAll:'نام، موبائل نمبر، دن اور وقت ضرور منتخب کریں', today:'آج', tomorrow:'کل', feeAtClinic:'فیس کلینک پر ادا کریں', noRatings:'ابھی کوئی ریٹنگ نہیں', arrive:'وقت سے 15 منٹ پہلے پہنچیں', pendingNote:'حتمی تصدیق کلینک WhatsApp پر کرے گا' },
-  en: { tagline: 'Har sahulat, ek jagah', search: 'Search doctor, clinic or specialty…', cats: { doctors: 'Doctors', pharmacy: 'Pharmacy', labs: 'Labs', food: 'Food', grocery: 'Grocery', services: 'Home Services', offices: 'Offices', transport: 'Transport' }, soon: 'Coming Soon', hero: 'Is the doctor in today? Check before leaving home', heroSub: 'Only authorised clinic staff update status — no lies.', availableToday: 'Available today', allDoctors: 'All Doctors', fee: 'Fee', token: 'Token on WhatsApp', share: 'Share', verified: 'Verified', partner: 'Run a clinic? Join Sahulat', partnerSub: 'List your doctor free. One tap each morning — patients come to you.', join: 'Become a Partner', how: 'How it works', steps: ['Find a doctor', 'Check today’s status', 'Book appointment & go'], sample: 'Sample (test) data — real doctors coming soon. Please confirm before travelling.', noResult: 'No doctor found. Try another specialty or city.', back: 'Back', authLogin: 'Authorised? Enter code', authCode: 'Code', authOn: 'Authorised mode on', authOff: 'Turn off', wrong: 'Wrong code', updated: 'Updated', noUpdate: 'No fresh update today — see normal timing', status: { available: '🟢 Available today', rush: '🟠 Rush / busy', leave: '🔴 On leave today', closed: '🔴 Closed' }, setStatus: 'Set status:', book:'Book Appointment', myAppts:'My Appointments', patientName:'Patient name', phone:'Mobile number', chooseDay:'Choose day', chooseTime:'Choose time', reason:'Problem / reason (optional)', confirmBook:'Confirm Booking', booked:'Appointment booked!', tokenNo:'Token No.', sendClinic:'Send to clinic on WhatsApp', cancel:'Cancel', noAppts:'No appointments yet. Pick a doctor and book.', fillAll:'Please fill name, mobile, day and time', today:'Today', tomorrow:'Tomorrow', feeAtClinic:'Pay fee at clinic', noRatings:'No ratings yet', arrive:'Arrive 15 minutes early', pendingNote:'Clinic will confirm finally on WhatsApp' },
+  ur: { tagline: 'ہر سہولت، ایک جگہ', search: 'ڈاکٹر، کلینک یا شعبہ تلاش کریں…', cats: { doctors: 'ڈاکٹرز', pharmacy: 'فارمیسی', labs: 'لیب', food: 'کھانا', grocery: 'راشن', services: 'خدمات', offices: 'دفاتر', transport: 'ٹرانسپورٹ' }, soon: 'جلد آ رہا ہے', hero: 'ڈاکٹر آج موجود ہے؟ گھر سے نکلنے سے پہلے دیکھیں', heroSub: 'صرف مجاز کلینک عملہ حالت تازہ کرتا ہے — جھوٹ نہیں۔', availableToday: 'آج موجود', allDoctors: 'تمام ڈاکٹرز', fee: 'فیس', token: 'WhatsApp پر ٹوکن', share: 'شیئر کریں', verified: 'تصدیق شدہ', partner: 'کلینک ہے؟ Sahulat سے جڑیں', partnerSub: 'اپنا ڈاکٹر مفت درج کریں، ہر صبح ایک ٹیپ — مریض خود آئیں گے۔', join: 'پارٹنر بنیں', how: 'یہ کیسے کام کرتا ہے', steps: ['ڈاکٹر تلاش کریں', 'آج کی حالت دیکھیں', 'اپائنٹمنٹ بک کریں اور جائیں'], sample: 'یہ نمونہ (ٹیسٹ) معلومات ہیں — اصل ڈاکٹرز جلد آ رہے ہیں۔ سفر سے پہلے تصدیق کریں۔', noResult: 'ڈاکٹر نہیں ملا۔ دوسرا شعبہ یا شہر منتخب کریں۔', back: 'واپس', authLogin: 'مجاز فرد ہیں؟ کوڈ درج کریں', authCode: 'کوڈ', authOn: 'مجاز موڈ آن ہے', authOff: 'بند کریں', wrong: 'کوڈ درست نہیں', updated: 'تازہ ہوا', noUpdate: 'آج تازہ معلومات نہیں — معمول کا وقت دیکھیں', status: { available: '🟢 آج موجود', rush: '🟠 رش ہے', leave: '🔴 آج چھٹی', closed: '🔴 بند ہے' }, setStatus: 'حالت منتخب کریں:', book:'اپائنٹمنٹ بک کریں', myAppts:'میری اپائنٹمنٹس', patientName:'مریض کا نام', phone:'موبائل نمبر', chooseDay:'دن منتخب کریں', chooseTime:'وقت منتخب کریں', reason:'بیماری / وجہ (اختیاری)', confirmBook:'بکنگ پکی کریں', booked:'اپائنٹمنٹ بک ہو گئی!', tokenNo:'ٹوکن نمبر', sendClinic:'کلینک کو WhatsApp پر بھیجیں', cancel:'منسوخ کریں', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔ ڈاکٹر منتخب کر کے بک کریں۔', fillAll:'نام، موبائل نمبر، دن اور وقت ضرور منتخب کریں', today:'آج', tomorrow:'کل', feeAtClinic:'فیس کلینک پر ادا کریں', noRatings:'ابھی کوئی ریٹنگ نہیں', arrive:'وقت سے 15 منٹ پہلے پہنچیں', pendingNote:'حتمی تصدیق کلینک WhatsApp پر کرے گا', clinic:'کلینک', cities:'شہر', footerArea:'لوئر دیر • اپر دیر — جلد پورا پاکستان', liveSaved:'☁️ لائیو محفوظ ہو گئی — کلینک سسٹم میں پہنچ گئی', specs:{All:'تمام',Medical:'میڈیکل',Surgery:'سرجری',Children:'بچے',Gyne:'زچگی/گائنی',Eye:'آنکھ',Dental:'دانت'}, cityNames:{Timergara:'تیمرگرہ',Chakdara:'چکدرہ',Balambat:'بلامبٹ', 'Dir Khas':'دیر خاص'} },
+  en: { tagline: 'Har sahulat, ek jagah', search: 'Search doctor, clinic or specialty…', cats: { doctors: 'Doctors', pharmacy: 'Pharmacy', labs: 'Labs', food: 'Food', grocery: 'Grocery', services: 'Home Services', offices: 'Offices', transport: 'Transport' }, soon: 'Coming Soon', hero: 'Is the doctor in today? Check before leaving home', heroSub: 'Only authorised clinic staff update status — no lies.', availableToday: 'Available today', allDoctors: 'All Doctors', fee: 'Fee', token: 'Token on WhatsApp', share: 'Share', verified: 'Verified', partner: 'Run a clinic? Join Sahulat', partnerSub: 'List your doctor free. One tap each morning — patients come to you.', join: 'Become a Partner', how: 'How it works', steps: ['Find a doctor', 'Check today’s status', 'Book appointment & go'], sample: 'Sample (test) data — real doctors coming soon. Please confirm before travelling.', noResult: 'No doctor found. Try another specialty or city.', back: 'Back', authLogin: 'Authorised? Enter code', authCode: 'Code', authOn: 'Authorised mode on', authOff: 'Turn off', wrong: 'Wrong code', updated: 'Updated', noUpdate: 'No fresh update today — see normal timing', status: { available: '🟢 Available today', rush: '🟠 Rush / busy', leave: '🔴 On leave today', closed: '🔴 Closed' }, setStatus: 'Set status:', book:'Book Appointment', myAppts:'My Appointments', patientName:'Patient name', phone:'Mobile number', chooseDay:'Choose day', chooseTime:'Choose time', reason:'Problem / reason (optional)', confirmBook:'Confirm Booking', booked:'Appointment booked!', tokenNo:'Token No.', sendClinic:'Send to clinic on WhatsApp', cancel:'Cancel', noAppts:'No appointments yet. Pick a doctor and book.', fillAll:'Please fill name, mobile, day and time', today:'Today', tomorrow:'Tomorrow', feeAtClinic:'Pay fee at clinic', noRatings:'No ratings yet', arrive:'Arrive 15 minutes early', pendingNote:'Clinic will confirm finally on WhatsApp', clinic:'Clinic', cities:'Cities', footerArea:'Lower Dir • Upper Dir — whole Pakistan soon', liveSaved:'☁️ Live saved — reached the clinic system', specs:{All:'All',Medical:'Medical',Surgery:'Surgery',Children:'Children',Gyne:'Gyne',Eye:'Eye',Dental:'Dental'}, cityNames:{Timergara:'Timergara',Chakdara:'Chakdara',Balambat:'Balambat','Dir Khas':'Dir Khas'} },
 }
 
 const statusStyle = {
@@ -87,7 +87,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#f4f7f5] text-[#10231b]">
+    <div dir={lang === 'ur' ? 'rtl' : 'ltr'} className="min-h-screen w-full bg-[#f4f7f5] text-[#10231b]">
       <header className="sticky top-0 z-20 bg-[#0b3d2e] text-white shadow-md">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-3 lg:px-8">
           <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
@@ -104,11 +104,11 @@ export default function App() {
           <div className="relative ml-auto lg:ml-0">
             <MapPin size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#f4c542]" />
             <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="appearance-none rounded-full bg-white/10 py-2.5 pl-9 pr-8 text-base font-bold text-white outline-none [&>option]:text-black">
-              {CITIES.map((c) => <option key={c}>{c}</option>)}
+              {CITIES.map((c) => <option key={c} value={c}>{t.cityNames[c]}</option>)}
             </select>
             <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
-          <button onClick={() => { localStorage.setItem('sahulat-clinic', '1'); onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }); setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 Clinic</button>
+          <button onClick={() => { localStorage.setItem('sahulat-clinic', '1'); onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }); setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 {t.clinic}</button>
           <button onClick={() => { setShowMy(true); setShowClinic(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.length ? ` (${appts.length})` : ''}</button>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
@@ -141,12 +141,12 @@ export default function App() {
         ) : (
           <>
             <section className="mt-5 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-8 text-white shadow-lg lg:px-12 lg:py-12">
-              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><ShieldCheck size={18} /> {t.verified} • {city}</p>
+              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><ShieldCheck size={18} /> {t.verified} • {t.cityNames[city]}</p>
               <h2 className="max-w-3xl text-3xl font-extrabold leading-tight lg:text-5xl">{t.hero}</h2>
               <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
               <div className="mt-6 flex flex-wrap gap-3 text-base font-bold">
                 <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available').length} {t.availableToday}</span>
-                <span className="rounded-full bg-white/15 px-4 py-2">📍 {city}, Dir</span>
+                <span className="rounded-full bg-white/15 px-4 py-2">📍 {t.cityNames[city]}</span>
               </div>
             </section>
 
@@ -160,7 +160,7 @@ export default function App() {
               {SPECIALTIES.map((s) => (
                 <button key={s} onClick={() => setSpec(s)}
                   className={`min-h-[48px] shrink-0 rounded-full border px-5 text-base font-bold ${spec === s ? 'border-[#0b3d2e] bg-[#0b3d2e] text-white' : 'border-[#dbe7e0] bg-white text-[#33463c]'}`}>
-                  {s}
+                  {t.specs[s]}
                 </button>
               ))}
             </div>
@@ -207,15 +207,15 @@ export default function App() {
         <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 lg:px-8">
           <div>
             <p className="text-xl font-extrabold">Sahulat سہولت</p>
-            <p className="mt-2 text-emerald-100/80">{t.tagline}. Lower Dir • Upper Dir — jald poora Pakistan.</p>
+            <p className="mt-2 text-emerald-100/80">{t.tagline}. {t.footerArea}.</p>
           </div>
           <div>
             <p className="font-extrabold">{t.cats.doctors}</p>
-            <p className="mt-2 text-emerald-100/80">{SPECIALTIES.slice(1).join(' • ')}</p>
+            <p className="mt-2 text-emerald-100/80">{SPECIALTIES.slice(1).map((x) => t.specs[x]).join(' • ')}</p>
           </div>
           <div>
-            <p className="font-extrabold">Cities</p>
-            <p className="mt-2 text-emerald-100/80">{CITIES.join(' • ')}</p>
+            <p className="font-extrabold">{t.cities}</p>
+            <p className="mt-2 text-emerald-100/80">{CITIES.map((x) => t.cityNames[x]).join(' • ')}</p>
             <p className="mt-3 text-emerald-100/80">اردو | EN</p>
           </div>
         </div>
@@ -237,7 +237,7 @@ function DoctorCard({ d, t, onOpen, onBook }) {
         <span className="mt-3 text-lg font-extrabold leading-snug">{d.name}</span>
         <span className="mt-1 flex items-center gap-1.5 text-base text-[#5b6f66]"><MapPin size={16} /> {d.hospital}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-[#33463c]">
-          <span className="font-bold text-[#0f7a5c]">{d.specialty}</span>
+          <span className="font-bold text-[#0f7a5c]">{t.specs[d.specialty] || d.specialty}</span>
           <span className="flex items-center gap-1"><CalendarDays size={16} /> {d.days}</span>
           <span className="flex items-center gap-1"><Clock size={16} /> {d.timing}</span>
         </span>
@@ -270,7 +270,7 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
         <h2 className="mt-4 text-3xl font-extrabold leading-tight">{d.name}</h2>
         <p className="mt-2 flex items-center gap-2 text-lg text-[#5b6f66]"><MapPin size={20} /> {d.hospital}</p>
         <div className="mt-5 grid gap-3 text-lg sm:grid-cols-2">
-          <p className="rounded-2xl bg-[#f4f7f5] p-4"><b>{d.specialty}</b></p>
+          <p className="rounded-2xl bg-[#f4f7f5] p-4"><b>{t.specs[d.specialty] || d.specialty}</b></p>
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><CalendarDays size={20} /> {d.days}</p>
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Clock size={20} /> {d.timing}</p>
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Star size={20} className="fill-[#f4c542] text-[#f4c542]" /> {d.rating ? <b>{d.rating}{d.ratingCount ? ` (${d.ratingCount})` : ''}</b> : <span className="text-[#5b6f66]">{t.noRatings}</span>}{d.fee ? ` • ${t.fee} Rs ${d.fee}` : ''}</p>
@@ -361,7 +361,7 @@ function BookingForm({ d, t, onBack, onBook }) {
           <p>👤 {done.name} • 📱 {done.phone}</p>
           {done.fee ? <p>{t.fee} Rs {done.fee} — {t.feeAtClinic}</p> : <p>{t.feeAtClinic}</p>}
           <p className="text-[#5b6f66]">{t.arrive}. {t.pendingNote}.</p>
-          {done.live ? <p className="font-bold text-[#0f7a5c]">☁️ Live saved — clinic system mein pohonch gayi</p> : null}
+          {done.live ? <p className="font-bold text-[#0f7a5c]">{t.liveSaved}</p> : null}
         </div>
         <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${done.token}, ${done.doctor} (${done.hospital}), ${done.dateLabel} ${done.slot}, Patient: ${done.name}, Mobile: ${done.phone}${done.reason ? ', Masla: ' + done.reason : ''}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer"
           className="mt-6 flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white"><MessageCircle size={22} /> {t.sendClinic}</a>
@@ -424,8 +424,8 @@ function MyAppointments({ appts, t, onBack, onCancel }) {
 
 
 const CL = {
-  ur: { title:'کلینک لاگ اِن', sub:'صرف مجاز کلینک عملہ کے لیے', email:'ای میل', password:'پاس ورڈ', login:'لاگ اِن کریں', register:'نیا کلینک رجسٹر کریں', haveAccount:'پہلے سے اکاؤنٹ ہے؟ لاگ اِن کریں', clinicName:'کلینک کا نام', doctorName:'ڈاکٹر کا نام', specialty:'شعبہ', city:'شہر', address:'کلینک کا پتہ', whatsapp:'کلینک واٹس ایپ نمبر', fee:'فیس (روپے)', days:'دن (مثلاً: پیر تا ہفتہ)', timing:'اوقات (مثلاً: شام 4 تا 9)', confirmPassword:'پاس ورڈ دوبارہ لکھیں', submitReg:'رجسٹریشن جمع کریں', regDone:'رجسٹریشن جمع ہو گئی!', regDoneSub:'Sahulat ٹیم جانچ کر کے آپ کا کلینک فعال کرے گی۔ منظوری کے بعد اسی ای میل/پاس ورڈ سے لاگ اِن کریں۔', pending:'منظوری باقی ہے', pendingSub:'آپ کا اکاؤنٹ ابھی کسی ڈاکٹر سے منسلک نہیں۔ Admin منظوری کے بعد ڈیش بورڈ کھلے گا۔', logout:'لاگ آؤٹ', fillAll:'تمام خانے پُر کریں اور پاس ورڈ ملائیں', appointments:'اپائنٹمنٹس', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔', confirm:'تصدیق کریں', cancel:'منسوخ' },
-  en: { title:'Clinic Login', sub:'Authorised clinic staff only', email:'Email', password:'Password', login:'Login', register:'Register New Clinic', haveAccount:'Already have an account? Login', clinicName:'Clinic name', doctorName:'Doctor name', specialty:'Specialty', city:'City', address:'Clinic address', whatsapp:'Clinic WhatsApp number', fee:'Fee (Rs)', days:'Days (e.g. Mon–Sat)', timing:'Timing (e.g. 4pm – 9pm)', confirmPassword:'Confirm password', submitReg:'Submit Registration', regDone:'Registration submitted!', regDoneSub:'Sahulat team will verify and activate your clinic. After approval, login with the same email/password.', pending:'Approval pending', pendingSub:'Your account is not linked to a doctor yet. Dashboard opens after admin approval.', logout:'Logout', fillAll:'Fill all fields and match passwords', appointments:'Appointments', noAppts:'No appointments yet.', confirm:'Confirm', cancel:'Cancel' },
+  ur: { title:'کلینک لاگ اِن', sub:'صرف مجاز کلینک عملہ کے لیے', email:'ای میل', password:'پاس ورڈ', login:'لاگ اِن کریں', register:'نیا کلینک رجسٹر کریں', haveAccount:'پہلے سے اکاؤنٹ ہے؟ لاگ اِن کریں', clinicName:'کلینک کا نام', doctorName:'ڈاکٹر کا نام', specialty:'شعبہ', city:'شہر', address:'کلینک کا پتہ', whatsapp:'کلینک واٹس ایپ نمبر', fee:'فیس (روپے)', days:'دن (مثلاً: پیر تا ہفتہ)', timing:'اوقات (مثلاً: شام 4 تا 9)', confirmPassword:'پاس ورڈ دوبارہ لکھیں', submitReg:'رجسٹریشن جمع کریں', regDone:'رجسٹریشن جمع ہو گئی!', regDoneSub:'Sahulat ٹیم جانچ کر کے آپ کا کلینک فعال کرے گی۔ منظوری کے بعد اسی ای میل/پاس ورڈ سے لاگ اِن کریں۔', pending:'منظوری باقی ہے', pendingSub:'آپ کا اکاؤنٹ ابھی کسی ڈاکٹر سے منسلک نہیں۔ Admin منظوری کے بعد ڈیش بورڈ کھلے گا۔', logout:'لاگ آؤٹ', fillAll:'تمام خانے پُر کریں اور پاس ورڈ ملائیں', appointments:'اپائنٹمنٹس', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔', confirm:'تصدیق کریں', cancel:'منسوخ', greeting:'السلام علیکم', accountId:'اکاؤنٹ آئی ڈی' },
+  en: { title:'Clinic Login', sub:'Authorised clinic staff only', email:'Email', password:'Password', login:'Login', register:'Register New Clinic', haveAccount:'Already have an account? Login', clinicName:'Clinic name', doctorName:'Doctor name', specialty:'Specialty', city:'City', address:'Clinic address', whatsapp:'Clinic WhatsApp number', fee:'Fee (Rs)', days:'Days (e.g. Mon–Sat)', timing:'Timing (e.g. 4pm – 9pm)', confirmPassword:'Confirm password', submitReg:'Submit Registration', regDone:'Registration submitted!', regDoneSub:'Sahulat team will verify and activate your clinic. After approval, login with the same email/password.', pending:'Approval pending', pendingSub:'Your account is not linked to a doctor yet. Dashboard opens after admin approval.', logout:'Logout', fillAll:'Fill all fields and match passwords', appointments:'Appointments', noAppts:'No appointments yet.', confirm:'Confirm', cancel:'Cancel', greeting:'Assalam-o-Alaikum', accountId:'Account ID' },
 }
 
 function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
@@ -477,9 +477,9 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
             <input value={form.doctorName} onChange={(e) => setForm({ ...form, doctorName: e.target.value })} placeholder="Dr. ___" className={inp} />
             <div className="grid gap-3 sm:grid-cols-2">
               <div><label className={lab}>{c.specialty}</label>
-                <select value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className={inp}>{SPECIALTIES.slice(1).map((x) => <option key={x}>{x}</option>)}</select></div>
+                <select value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className={inp}>{SPECIALTIES.slice(1).map((x) => <option key={x} value={x}>{t.specs[x]}</option>)}</select></div>
               <div><label className={lab}>{c.city}</label>
-                <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={inp}>{CITIES.map((x) => <option key={x}>{x}</option>)}</select></div>
+                <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={inp}>{CITIES.map((x) => <option key={x} value={x}>{t.cityNames[x]}</option>)}</select></div>
             </div>
             <label className={lab}>{c.address} *</label>
             <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inp} />
@@ -513,13 +513,13 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
           <>
             <p className="mt-2 text-lg">✅ {user.email}</p>
             <p className="mt-2 rounded-2xl bg-[#fbeedd] p-4 font-bold text-[#b45f06]">⏳ {c.pending} — {c.pendingSub}</p>
-            <p className="mt-2 break-all text-sm text-[#5b6f66]">Account ID: {user.uid}</p>
+            <p className="mt-2 break-all text-sm text-[#5b6f66]">{c.accountId}: {user.uid}</p>
             <button onClick={() => clinicSignOut()} className="mt-4 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.logout}</button>
           </>
         )}
         {user && profile && (
           <>
-            <p className="mt-1 text-lg">Assalam-o-Alaikum, <b>{profile.clinicName || user.email}</b></p>
+            <p className="mt-1 text-lg">{c.greeting}, <b>{profile.clinicName || user.email}</b></p>
             {myDoctor && (
               <div className="mt-4 rounded-2xl bg-[#0b3d2e] p-4 text-white">
                 <p className="font-extrabold">{myDoctor.name} — {myDoctor.hospital}</p>
