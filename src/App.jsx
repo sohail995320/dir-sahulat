@@ -50,6 +50,7 @@ export default function App() {
   const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
   const [clinicUser, setClinicUser] = useState(null)
   const [clinicProfile, setClinicProfile] = useState(null)
+  const [profileLoading, setProfileLoading] = useState(true)
   const [showClinic, setShowClinic] = useState(() => location.hash === '#clinic')
   useEffect(() => { const h = showClinic ? '#clinic' : showMy ? '#appointments' : ''; if (location.hash !== h) history.replaceState(null, '', h || location.pathname) }, [showClinic, showMy])
   const t = L[lang] || L.ur
@@ -68,7 +69,7 @@ export default function App() {
     })
     let unsub = () => {}
     if (localStorage.getItem('sahulat-clinic') === '1') {
-      onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }).then((f) => { unsub = f })
+      onClinicUser(async (u) => { setClinicUser(u); setProfileLoading(true); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null); setProfileLoading(false) }).then((f) => { unsub = f })
     }
     return () => unsub()
   }, [])
@@ -109,7 +110,7 @@ export default function App() {
             </select>
             <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
-          <button onClick={() => { localStorage.setItem('sahulat-clinic', '1'); onClinicUser(async (u) => { setClinicUser(u); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null) }); setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 {t.clinic}</button>
+          <button onClick={() => { localStorage.setItem('sahulat-clinic', '1'); onClinicUser(async (u) => { setClinicUser(u); setProfileLoading(true); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null); setProfileLoading(false) }); setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 {t.clinic}</button>
           <button onClick={() => { setShowMy(true); setShowClinic(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.length ? ` (${appts.length})` : ''}</button>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
@@ -132,7 +133,7 @@ export default function App() {
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 lg:px-8">
         {showClinic ? (
-          <ClinicPanel t={t} lang={lang} user={clinicUser} profile={clinicProfile} doctors={doctors} onBack={() => setShowClinic(false)} onStatus={async (id, st) => { updateDoctor(id, st); await updateDoctorStatusLive(id, st) }} />
+          <ClinicPanel t={t} lang={lang} user={clinicUser} profile={clinicProfile} profileLoading={profileLoading} doctors={doctors} onBack={() => setShowClinic(false)} onStatus={async (id, st) => { updateDoctor(id, st); await updateDoctorStatusLive(id, st) }} />
         ) : booking ? (
           <BookingForm d={booking} t={t} onBack={() => setBooking(null)} onBook={(a) => saveAppts([a, ...appts])} />
         ) : showMy ? (
@@ -394,7 +395,7 @@ const CL = {
   en: { title:'Clinic Login', sub:'Authorised clinic staff only', email:'Email', password:'Password', login:'Login', register:'Register New Clinic', haveAccount:'Already have an account? Login', clinicName:'Clinic name', doctorName:'Doctor name', specialty:'Specialty', city:'City', address:'Clinic address', whatsapp:'Clinic WhatsApp number', fee:'Fee (Rs)', days:'Days (e.g. Mon–Sat)', timing:'Timing (e.g. 4pm – 9pm)', confirmPassword:'Confirm password', submitReg:'Submit Registration', regDone:'Registration submitted!', regDoneSub:'Sahulat team will verify and activate your clinic. After approval, login with the same email/password.', pending:'Approval pending', pendingSub:'Your account is not linked to a doctor yet. Dashboard opens after admin approval.', logout:'Logout', fillAll:'Fill all fields and match passwords', appointments:'Appointments', noAppts:'No appointments yet.', confirm:'Confirm', cancel:'Cancel', greeting:'Assalam-o-Alaikum', accountId:'Account ID', errWhatsapp:'Enter full WhatsApp number — at least 10 digits (e.g. 03xx-xxxxxxx)', errPassword:'Password must be 6+ characters and both must match', errEmail:'Enter a valid email', emailPh:'example@gmail.com', passHint:'Secure password: 8+ characters, upper+lower letters, a number and a symbol (e.g. Sahulat@2026)', passPh:'•••••••• (8+ characters)', show:'Show', hide:'Hide', tokenSettings:'Assign token numbers yourself', tokenPrefix:'Token letter (e.g. A)', nextToken:'Next token number', walkIn:'Give token to walk-in patient', walkInName:'Patient name (optional)', issueToken:'Issue Token', assignToken:'Assign Token', issued:'Token issued', weak:'Weak', medium:'Medium', strong:'Strong' },
 }
 
-function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
+function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, onStatus }) {
   const c = CL[lang] || CL.ur
   const [mode, setMode] = useState('login')
   const [showPass, setShowPass] = useState(false)
@@ -485,7 +486,8 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
             <button onClick={onBack} className="mt-5 min-h-[56px] w-full rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white">{t.back}</button>
           </div>
         )}
-        {user && !regDone && !profile && (
+        {user && !regDone && !profile && profileLoading && <p className="mt-6 text-center text-xl font-extrabold">⏳ …</p>}
+        {user && !regDone && !profile && !profileLoading && (
           <>
             <p className="mt-2 text-lg">✅ {user.email}</p>
             <p className="mt-2 rounded-2xl bg-[#fbeedd] p-4 font-bold text-[#b45f06]">⏳ {c.pending} — {c.pendingSub}</p>
