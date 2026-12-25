@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
 import { scopeForCode, canUpdate } from './lib/auth.js'
-import { fetchLive, submitAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus } from './lib/firebase.js'
+import { fetchLive, submitAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, submitClinicRegistration } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -131,7 +131,7 @@ export default function App() {
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 lg:px-8">
         {showClinic ? (
-          <ClinicPanel t={t} user={clinicUser} profile={clinicProfile} doctors={doctors} onBack={() => setShowClinic(false)} onStatus={async (id, st) => { updateDoctor(id, st); await updateDoctorStatusLive(id, st) }} />
+          <ClinicPanel t={t} lang={lang} user={clinicUser} profile={clinicProfile} doctors={doctors} onBack={() => setShowClinic(false)} onStatus={async (id, st) => { updateDoctor(id, st); await updateDoctorStatusLive(id, st) }} />
         ) : booking ? (
           <BookingForm d={booking} t={t} onBack={() => setBooking(null)} onBook={(a) => saveAppts([a, ...appts])} />
         ) : showMy ? (
@@ -422,38 +422,102 @@ function MyAppointments({ appts, t, onBack, onCancel }) {
 }
 
 
-function ClinicPanel({ t, user, profile, doctors, onBack, onStatus }) {
+
+const CL = {
+  ur: { title:'کلینک لاگ اِن', sub:'صرف مجاز کلینک عملہ کے لیے', email:'ای میل', password:'پاس ورڈ', login:'لاگ اِن کریں', register:'نیا کلینک رجسٹر کریں', haveAccount:'پہلے سے اکاؤنٹ ہے؟ لاگ اِن کریں', clinicName:'کلینک کا نام', doctorName:'ڈاکٹر کا نام', specialty:'شعبہ', city:'شہر', address:'کلینک کا پتہ', whatsapp:'کلینک واٹس ایپ نمبر', fee:'فیس (روپے)', days:'دن (مثلاً: پیر تا ہفتہ)', timing:'اوقات (مثلاً: شام 4 تا 9)', confirmPassword:'پاس ورڈ دوبارہ لکھیں', submitReg:'رجسٹریشن جمع کریں', regDone:'رجسٹریشن جمع ہو گئی!', regDoneSub:'Sahulat ٹیم جانچ کر کے آپ کا کلینک فعال کرے گی۔ منظوری کے بعد اسی ای میل/پاس ورڈ سے لاگ اِن کریں۔', pending:'منظوری باقی ہے', pendingSub:'آپ کا اکاؤنٹ ابھی کسی ڈاکٹر سے منسلک نہیں۔ Admin منظوری کے بعد ڈیش بورڈ کھلے گا۔', logout:'لاگ آؤٹ', fillAll:'تمام خانے پُر کریں اور پاس ورڈ ملائیں', appointments:'اپائنٹمنٹس', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔', confirm:'تصدیق کریں', cancel:'منسوخ' },
+  en: { title:'Clinic Login', sub:'Authorised clinic staff only', email:'Email', password:'Password', login:'Login', register:'Register New Clinic', haveAccount:'Already have an account? Login', clinicName:'Clinic name', doctorName:'Doctor name', specialty:'Specialty', city:'City', address:'Clinic address', whatsapp:'Clinic WhatsApp number', fee:'Fee (Rs)', days:'Days (e.g. Mon–Sat)', timing:'Timing (e.g. 4pm – 9pm)', confirmPassword:'Confirm password', submitReg:'Submit Registration', regDone:'Registration submitted!', regDoneSub:'Sahulat team will verify and activate your clinic. After approval, login with the same email/password.', pending:'Approval pending', pendingSub:'Your account is not linked to a doctor yet. Dashboard opens after admin approval.', logout:'Logout', fillAll:'Fill all fields and match passwords', appointments:'Appointments', noAppts:'No appointments yet.', confirm:'Confirm', cancel:'Cancel' },
+}
+
+function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
+  const c = CL[lang] || CL.ur
+  const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [err, setErr] = useState('')
   const [appts, setAppts] = useState([])
+  const [form, setForm] = useState({ clinicName:'', doctorName:'', specialty:'Medical', city:'Timergara', address:'', whatsapp:'', fee:'', days:'', timing:'', confirmPassword:'' })
+  const [regDone, setRegDone] = useState(false)
   const myDoctor = profile ? doctors.find((d) => d.id === profile.doctorId) : null
   useEffect(() => { if (profile?.doctorId) fetchClinicAppointments(profile.doctorId).then(setAppts) }, [profile?.doctorId])
-  const act = async (fn) => { setErr(''); try { await fn(email.trim(), password) } catch (e) { setErr(String(e?.code || e?.message || 'error')) } }
+  const inp = "mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none"
+  const lab = "mt-4 block font-extrabold"
+  const doLogin = async () => { setErr(''); try { await clinicSignIn(email.trim(), password) } catch (e) { setErr(String(e?.code || 'error')) } }
+  const doRegister = async () => {
+    setErr('')
+    if (!form.clinicName.trim() || !form.doctorName.trim() || !form.address.trim() || form.whatsapp.replace(/\D/g,'').length < 10 || !form.days.trim() || !form.timing.trim() || !email.trim() || password.length < 6 || password !== form.confirmPassword) { setErr(c.fillAll); return }
+    try {
+      const u = await clinicSignUp(email.trim(), password)
+      const { confirmPassword, ...rest } = form
+      await submitClinicRegistration({ ...rest, email: email.trim(), uid: u.uid })
+      setRegDone(true)
+    } catch (e) { setErr(String(e?.code || 'error')) }
+  }
   return (
     <div className="mx-auto mt-5 max-w-2xl">
       <button onClick={onBack} className="flex min-h-[52px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold shadow-sm"><ArrowLeft size={22} /> {t.back}</button>
       <div className="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e2ece6]">
-        <h2 className="text-2xl font-extrabold">🔑 Clinic Login</h2>
-        {!user ? (
+        <h2 className="text-2xl font-extrabold">🔑 {mode === 'register' && !user ? c.register : c.title}</h2>
+        {!user && mode === 'login' && (
           <>
-            <p className="mt-1 text-base text-[#5b6f66]">Sirf authorised clinic staff ke liye. Account Sahulat admin approve karta hai.</p>
-            <label className="mt-4 block font-extrabold">Email</label>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
-            <label className="mt-3 block font-extrabold">Password</label>
-            <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+            <p className="mt-1 text-base text-[#5b6f66]">{c.sub}</p>
+            <label className={lab}>{c.email}</label>
+            <input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" className={inp} />
+            <label className={lab}>{c.password}</label>
+            <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" className={inp} />
             {err && <p className="mt-2 font-bold text-[#c0392b]">{err}</p>}
-            <button onClick={() => act(clinicSignIn)} className="mt-5 min-h-[60px] w-full rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white">Login</button>
-            <button onClick={() => act(clinicSignUp)} className="mt-2 min-h-[56px] w-full rounded-2xl bg-[#e3f2ea] text-lg font-extrabold text-[#0b3d2e]">Naya clinic account banayein</button>
+            <button onClick={doLogin} className="mt-5 min-h-[60px] w-full rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white">{c.login}</button>
+            <button onClick={() => { setMode('register'); setErr('') }} className="mt-2 min-h-[56px] w-full rounded-2xl bg-[#e3f2ea] text-lg font-extrabold text-[#0b3d2e]">{c.register}</button>
           </>
-        ) : !profile ? (
+        )}
+        {!user && mode === 'register' && (
           <>
-            <p className="mt-2 text-lg">✅ Login ho gaya: <b>{user.email}</b></p>
-            <p className="mt-2 rounded-2xl bg-[#fbeedd] p-4 text-base font-bold text-[#b45f06]">⏳ Admin approval pending hai. Sohail (admin) aapke account ko doctor se link karega, phir dashboard khulega.</p>
-            <p className="mt-2 break-all text-sm text-[#5b6f66]">Account ID: {user.uid}</p>
-            <button onClick={() => clinicSignOut()} className="mt-4 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Logout</button>
+            <label className={lab}>{c.clinicName} *</label>
+            <input value={form.clinicName} onChange={(e) => setForm({ ...form, clinicName: e.target.value })} className={inp} />
+            <label className={lab}>{c.doctorName} *</label>
+            <input value={form.doctorName} onChange={(e) => setForm({ ...form, doctorName: e.target.value })} placeholder="Dr. ___" className={inp} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className={lab}>{c.specialty}</label>
+                <select value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className={inp}>{SPECIALTIES.slice(1).map((x) => <option key={x}>{x}</option>)}</select></div>
+              <div><label className={lab}>{c.city}</label>
+                <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={inp}>{CITIES.map((x) => <option key={x}>{x}</option>)}</select></div>
+            </div>
+            <label className={lab}>{c.address} *</label>
+            <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inp} />
+            <label className={lab}>{c.whatsapp} *</label>
+            <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} inputMode="tel" placeholder="03xx-xxxxxxx" className={inp} />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div><label className={lab}>{c.fee}</label><input value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} inputMode="numeric" className={inp} /></div>
+              <div><label className={lab}>{c.days} *</label><input value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} className={inp} /></div>
+              <div><label className={lab}>{c.timing} *</label><input value={form.timing} onChange={(e) => setForm({ ...form, timing: e.target.value })} className={inp} /></div>
+            </div>
+            <label className={lab}>{c.email} *</label>
+            <input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" className={inp} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className={lab}>{c.password} *</label><input value={password} onChange={(e) => setPassword(e.target.value)} type="password" className={inp} /></div>
+              <div><label className={lab}>{c.confirmPassword} *</label><input value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} type="password" className={inp} /></div>
+            </div>
+            {err && <p className="mt-2 font-bold text-[#c0392b]">{err}</p>}
+            <button onClick={doRegister} className="mt-5 min-h-[60px] w-full rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white">✅ {c.submitReg}</button>
+            <button onClick={() => { setMode('login'); setErr('') }} className="mt-2 min-h-[52px] w-full rounded-2xl bg-[#eef3f0] font-extrabold text-[#0b3d2e]">{c.haveAccount}</button>
           </>
-        ) : (
+        )}
+        {user && regDone && (
+          <div className="mt-2 text-center">
+            <p className="text-6xl">✅</p>
+            <h3 className="mt-2 text-2xl font-extrabold">{c.regDone}</h3>
+            <p className="mt-2 text-lg text-[#33463c]">{c.regDoneSub}</p>
+            <button onClick={onBack} className="mt-5 min-h-[56px] w-full rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white">{t.back}</button>
+          </div>
+        )}
+        {user && !regDone && !profile && (
+          <>
+            <p className="mt-2 text-lg">✅ {user.email}</p>
+            <p className="mt-2 rounded-2xl bg-[#fbeedd] p-4 font-bold text-[#b45f06]">⏳ {c.pending} — {c.pendingSub}</p>
+            <p className="mt-2 break-all text-sm text-[#5b6f66]">Account ID: {user.uid}</p>
+            <button onClick={() => clinicSignOut()} className="mt-4 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.logout}</button>
+          </>
+        )}
+        {user && profile && (
           <>
             <p className="mt-1 text-lg">Assalam-o-Alaikum, <b>{profile.clinicName || user.email}</b></p>
             {myDoctor && (
@@ -467,19 +531,19 @@ function ClinicPanel({ t, user, profile, doctors, onBack, onStatus }) {
                 </div>
               </div>
             )}
-            <h3 className="mt-6 text-xl font-extrabold">📅 Appointments ({appts.length})</h3>
-            {appts.length === 0 ? <p className="mt-2 text-[#5b6f66]">Abhi koi appointment nahi.</p> : appts.map((a) => (
+            <h3 className="mt-6 text-xl font-extrabold">📅 {c.appointments} ({appts.length})</h3>
+            {appts.length === 0 ? <p className="mt-2 text-[#5b6f66]">{c.noAppts}</p> : appts.map((a) => (
               <article key={a.id} className="mt-3 rounded-2xl bg-[#f4f7f5] p-4">
                 <p><b>{a.token}</b> • {a.dateLabel} • {a.slot} • <span className="font-extrabold">{a.status}</span></p>
                 <p>👤 {a.name} • 📱 {a.phone}{a.reason ? ` • ${a.reason}` : ''}</p>
                 <div className="mt-2 flex gap-2">
-                  <button onClick={async () => { if (await setAppointmentStatus(a.id, 'confirmed')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'confirmed' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#147a5a] font-extrabold text-white">✅ Confirm</button>
-                  <button onClick={async () => { if (await setAppointmentStatus(a.id, 'cancelled')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'cancelled' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Cancel</button>
+                  <button onClick={async () => { if (await setAppointmentStatus(a.id, 'confirmed')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'confirmed' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#147a5a] font-extrabold text-white">✅ {c.confirm}</button>
+                  <button onClick={async () => { if (await setAppointmentStatus(a.id, 'cancelled')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'cancelled' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.cancel}</button>
                   <a href={`https://wa.me/${String(a.phone).replace(/\D/g, '').replace(/^0/, '92')}`} target="_blank" rel="noreferrer" className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#e3f2ea] font-extrabold text-[#0b3d2e]">WhatsApp</a>
                 </div>
               </article>
             ))}
-            <button onClick={() => clinicSignOut()} className="mt-5 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Logout</button>
+            <button onClick={() => clinicSignOut()} className="mt-5 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.logout}</button>
           </>
         )}
       </div>

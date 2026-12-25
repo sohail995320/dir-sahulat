@@ -136,3 +136,12 @@ export async function setAppointmentStatus(id, status) {
     await updateDoc(doc(db, 'appointments', id), { status }); return true
   } catch { return false }
 }
+
+export async function submitClinicRegistration(r) {
+  const db = await getDb(); if (!db) return false
+  try {
+    const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
+    await addDoc(collection(db, 'clinicRegistrations'), { ...r, status: 'pending', createdAt: serverTimestamp() })
+    return true
+  } catch { return false }
+}
