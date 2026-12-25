@@ -44,13 +44,14 @@ export default function App() {
   const [doctors, setDoctors] = useState(DOCTORS)
   const [selected, setSelected] = useState(null)
   const [booking, setBooking] = useState(null)
-  const [showMy, setShowMy] = useState(false)
+  const [showMy, setShowMy] = useState(() => location.hash === '#appointments')
   const [appts, setAppts] = useState(() => { try { return JSON.parse(localStorage.getItem('sahulat-appts') || '[]') } catch { return [] } })
   const saveAppts = (a) => { setAppts(a); localStorage.setItem('sahulat-appts', JSON.stringify(a)) }
   const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
   const [clinicUser, setClinicUser] = useState(null)
   const [clinicProfile, setClinicProfile] = useState(null)
-  const [showClinic, setShowClinic] = useState(false)
+  const [showClinic, setShowClinic] = useState(() => location.hash === '#clinic')
+  useEffect(() => { const h = showClinic ? '#clinic' : showMy ? '#appointments' : ''; if (location.hash !== h) history.replaceState(null, '', h || location.pathname) }, [showClinic, showMy])
   const t = L[lang] || L.ur
   useEffect(() => { document.title = showClinic ? `${t.clinic} — Sahulat سہولت` : showMy ? `${t.myAppts} — Sahulat سہولت` : booking ? `${t.book} — ${booking.name} | Sahulat` : selected ? `${selected.name} — Sahulat سہولت` : 'Sahulat سہولت — Doctor Appointment in Timergara, Dir | Book Doctor Online' })
   const installT = STRINGS[lang] || STRINGS.ur
