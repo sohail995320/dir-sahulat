@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
 import { scopeForCode, canUpdate } from './lib/auth.js'
-import { fetchLive } from './lib/firebase.js'
+import { fetchLive, submitAppointment } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -185,7 +185,7 @@ export default function App() {
               </a>
             </section>
 
-            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v13 — Appointments)</span></p>
+            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v14 — Firebase live)</span></p>
           </>
         )}
       </main>
@@ -334,7 +334,7 @@ function BookingForm({ d, t, onBack, onBook }) {
     if (!name.trim() || phone.replace(/\D/g, '').length < 10 || !slot) { setErr(t.fillAll); return }
     localStorage.setItem('sahulat-name', name.trim()); localStorage.setItem('sahulat-phone', phone.trim())
     const appt = { id: Date.now(), token: 'S-' + String(Date.now()).slice(-4), doctorId: d.id, doctor: d.name, hospital: d.hospital, specialty: d.specialty, fee: d.fee || '', name: name.trim(), phone: phone.trim(), date: days[day].toISOString().slice(0, 10), dateLabel: dayLabel(days[day], day), slot, reason: reason.trim() }
-    onBook(appt); setDone(appt); window.scrollTo(0, 0)
+    onBook(appt); setDone(appt); window.scrollTo(0, 0); submitAppointment(appt).then((ok) => setDone((cur) => (cur && cur.id === appt.id ? { ...cur, live: ok } : cur)))
   }
   if (done) return (
     <div className="mx-auto mt-5 max-w-2xl">
@@ -348,6 +348,7 @@ function BookingForm({ d, t, onBack, onBook }) {
           <p>👤 {done.name} • 📱 {done.phone}</p>
           {done.fee ? <p>{t.fee} Rs {done.fee} — {t.feeAtClinic}</p> : <p>{t.feeAtClinic}</p>}
           <p className="text-[#5b6f66]">{t.arrive}. {t.pendingNote}.</p>
+          {done.live ? <p className="font-bold text-[#0f7a5c]">☁️ Live saved — clinic system mein pohonch gayi</p> : null}
         </div>
         <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${done.token}, ${done.doctor} (${done.hospital}), ${done.dateLabel} ${done.slot}, Patient: ${done.name}, Mobile: ${done.phone}${done.reason ? ', Masla: ' + done.reason : ''}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer"
           className="mt-6 flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white"><MessageCircle size={22} /> {t.sendClinic}</a>
