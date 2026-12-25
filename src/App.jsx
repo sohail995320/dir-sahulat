@@ -515,7 +515,7 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
               </div>
               <label className={lab}>{c.walkIn} — {c.walkInName}</label>
               <div className="flex gap-2"><input value={walkName} onChange={(e) => setWalkName(e.target.value)} className={inp} />
-              <button onClick={async () => { const tok = takeToken(); await submitAppointment({ doctorId: profile.doctorId, doctor: myDoctor?.name || profile.clinicName, hospital: myDoctor?.hospital || '', token: tok, name: walkName.trim() || 'Walk-in', phone: '03000000000', dateLabel: new Date().toDateString(), slot: 'Walk-in', reason: '', status: 'pending' }); setIssued(tok); setWalkName(''); fetchClinicAppointments(profile.doctorId).then(setAppts) }} className="min-h-[52px] shrink-0 rounded-xl bg-[#f4c542] px-4 font-extrabold text-[#10231b]">🎟️ {c.issueToken}</button></div>
+              <button onClick={async () => { const tok = takeToken(); await submitAppointment({ doctorId: profile.doctorId, doctor: myDoctor?.name || profile.clinicName, hospital: myDoctor?.hospital || '', token: tok, name: walkName.trim() || 'Walk-in', phone: '03000000000', dateLabel: new Date().toDateString(), slot: 'Walk-in', reason: '', status: 'pending' }); setIssued(tok); setAppts((prev) => [{ id: 'walk-' + tok, token: tok, name: walkName.trim() || 'Walk-in', phone: '', dateLabel: new Date().toDateString(), slot: 'Walk-in', status: 'pending' }, ...prev]); setWalkName(''); setTimeout(() => fetchClinicAppointments(profile.doctorId).then(setAppts), 1500) }} className="min-h-[52px] shrink-0 rounded-xl bg-[#f4c542] px-4 font-extrabold text-[#10231b]">🎟️ {c.issueToken}</button></div>
               {issued && <p className="mt-2 text-xl font-extrabold text-[#0f7a5c]">✅ {c.issued}: {issued}</p>}
             </div>
             <h3 className="mt-6 text-xl font-extrabold">📅 {c.appointments} ({appts.length})</h3>
@@ -526,7 +526,7 @@ function ClinicPanel({ t, lang, user, profile, doctors, onBack, onStatus }) {
                 <div className="mt-2 flex gap-2">
                   <button onClick={async () => { if (await setAppointmentStatus(a.id, 'confirmed')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'confirmed' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#147a5a] font-extrabold text-white">✅ {c.confirm}</button>
                   <button onClick={async () => { if (await setAppointmentStatus(a.id, 'cancelled')) setAppts(appts.map((x) => x.id === a.id ? { ...x, status: 'cancelled' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.cancel}</button>
-                  <button onClick={async () => { const tok = takeToken(); if (await setAppointmentToken(a.id, tok)) setAppts(appts.map((x) => x.id === a.id ? { ...x, token: tok } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#f4c542] font-extrabold text-[#10231b]">🎟️ {c.assignToken}</button>
+                  <button onClick={async () => { const tok = takeToken(); setAppts((prev) => prev.map((x) => x.id === a.id ? { ...x, token: tok } : x)); await setAppointmentToken(a.id, tok) }} className="min-h-[48px] flex-1 rounded-xl bg-[#f4c542] font-extrabold text-[#10231b]">🎟️ {c.assignToken}</button>
                   <a href={`https://wa.me/${String(a.phone).replace(/\D/g, '').replace(/^0/, '92')}`} target="_blank" rel="noreferrer" className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#e3f2ea] font-extrabold text-[#0b3d2e]">WhatsApp</a>
                 </div>
               </article>
