@@ -518,11 +518,11 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
               </div>
               <label className={lab}>{c.walkIn} — {c.walkInName}</label>
               <div className="flex gap-2"><input value={walkName} onChange={(e) => setWalkName(e.target.value)} className={inp} />
-              <button onClick={async () => { const tok = takeToken(); await submitAppointment({ doctorId: profile.doctorId, doctor: myDoctor?.name || profile.clinicName, hospital: myDoctor?.hospital || '', token: tok, name: walkName.trim() || 'Walk-in', phone: '03000000000', dateLabel: new Date().toDateString(), slot: 'Walk-in', reason: '', status: 'pending' }); setIssued(tok); setAppts((prev) => [{ id: 'walk-' + tok, token: tok, name: walkName.trim() || 'Walk-in', phone: '', dateLabel: new Date().toDateString(), slot: 'Walk-in', status: 'pending' }, ...prev]); setWalkName(''); setTimeout(() => fetchClinicAppointments(profile.doctorId).then(setAppts), 1500) }} className="min-h-[52px] shrink-0 rounded-xl bg-[#f4c542] px-4 font-extrabold text-[#10231b]">🎟️ {c.issueToken}</button></div>
+              <button onClick={async () => { const tok = takeToken(); await submitAppointment({ doctorId: profile.doctorId, doctor: myDoctor?.name || profile.clinicName, hospital: myDoctor?.hospital || '', token: tok, name: walkName.trim() || 'Walk-in', phone: '03000000000', dateLabel: new Date().toDateString(), slot: 'Walk-in', reason: '', status: 'pending' }); setIssued(tok); setAppts((prev) => [{ id: 'walk-' + tok, token: tok, name: walkName.trim() || 'Walk-in', phone: '', dateLabel: new Date().toDateString(), slot: 'Walk-in', status: 'pending' }, ...prev]); setWalkName('') }} className="min-h-[52px] shrink-0 rounded-xl bg-[#f4c542] px-4 font-extrabold text-[#10231b]">🎟️ {c.issueToken}</button></div>
               {issued && <p className="mt-2 text-xl font-extrabold text-[#0f7a5c]">✅ {c.issued}: {issued}</p>}
             </div>
             <h3 className="mt-6 text-xl font-extrabold">📅 {c.appointments} ({appts.length})</h3>
-            {appts.length === 0 ? <p className="mt-2 text-[#5b6f66]">{c.noAppts}</p> : appts.map((a) => (
+            {appts.length === 0 ? <p className="mt-2 text-[#5b6f66]">{c.noAppts}</p> : appts.filter((a,i,arr)=>arr.findIndex(x=>x.token===a.token&&x.name===a.name)===i).map((a) => (
               <article key={a.id} className="mt-3 rounded-2xl bg-[#f4f7f5] p-4">
                 <p><b>{a.token}</b> • {a.dateLabel} • {a.slot} • <span className="font-extrabold">{a.status}</span></p>
                 <p>👤 {a.name} • 📱 {a.phone}{a.reason ? ` • ${a.reason}` : ''}</p>
