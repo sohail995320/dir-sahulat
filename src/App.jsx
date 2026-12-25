@@ -198,7 +198,7 @@ export default function App() {
               </a>
             </section>
 
-            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v15 — Clinic login)</span></p>
+            <p className="mt-8 text-base text-[#5b6f66]">{t.sample}</p>
           </>
         )}
       </main>
@@ -219,7 +219,7 @@ export default function App() {
             <p className="mt-3 text-emerald-100/80">اردو | EN</p>
           </div>
         </div>
-        <div className="border-t border-white/10 py-4 text-center text-sm text-emerald-100/70">© 2026 Sahulat — Har sahulat, ek jagah.</div>
+        <div className="border-t border-white/10 py-4 text-center text-sm text-emerald-100/70">{lang === 'ur' ? '© 2026 سہولت — ہر سہولت، ایک جگہ۔' : '© 2026 Sahulat — Har sahulat, ek jagah.'}</div>
       </footer>
     </div>
   )
