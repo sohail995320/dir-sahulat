@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
-import { scopeForCode, canUpdate } from './lib/auth.js'
 import { fetchLive, submitAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, submitClinicRegistration } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
@@ -117,7 +116,7 @@ export default function App() {
           </div>
         </div>
         <nav className="border-t border-white/10" aria-label="Categories">
-          <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 lg:px-8">
+          <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
             {CATEGORIES.map(({ id, icon: Icon, live }) => (
               <button key={id} disabled={!live} onClick={() => setSelected(null)}
                 className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-base font-bold ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
@@ -154,7 +153,6 @@ export default function App() {
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-2xl font-extrabold">{t.allDoctors}</h3>
-              <AuthBox t={t} auth={auth} saveAuth={saveAuth} />
             </div>
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Specialty">
               {SPECIALTIES.map((s) => (
@@ -276,16 +274,6 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Star size={20} className="fill-[#f4c542] text-[#f4c542]" /> {d.rating ? <b>{d.rating}{d.ratingCount ? ` (${d.ratingCount})` : ''}</b> : <span className="text-[#5b6f66]">{t.noRatings}</span>}{d.fee ? ` • ${t.fee} Rs ${d.fee}` : ''}</p>
         </div>
         <p className="mt-4 text-base text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : t.noUpdate}</p>
-        {canUpdate(auth, 'doctors') && (
-          <div className="mt-6 rounded-2xl bg-[#0b3d2e] p-4 text-white">
-            <p className="mb-3 text-lg font-extrabold">{t.setStatus}</p>
-            <div className="grid grid-cols-2 gap-2">
-              {['available', 'rush', 'leave', 'closed'].map((s) => (
-                <button key={s} onClick={() => onUpdate(d.id, s)} className={`min-h-[56px] rounded-2xl text-base font-extrabold ${d.todayStatus === s ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/15 text-white'}`}>{t.status[s]}</button>
-              ))}
-            </div>
-          </div>
-        )}
         <button onClick={onBook} className="mt-6 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">
           <CalendarDays size={24} /> {t.book}
         </button>
@@ -294,33 +282,9 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
   )
 }
 
-function AuthBox({ t, auth, saveAuth }) {
-  const [open, setOpen] = useState(false)
-  const [code, setCode] = useState('')
-  const [err, setErr] = useState('')
-  if (auth) return (
-    <span className="flex items-center gap-2 rounded-full bg-[#0b3d2e] py-1.5 pl-4 pr-1.5 text-sm font-bold text-white">
-      🔑 {t.authOn} ({auth})
-      <button onClick={() => saveAuth(null)} className="min-h-[40px] rounded-full bg-white/20 px-3">{t.authOff}</button>
-    </span>
-  )
-  return (
-    <span className="relative">
-      <button onClick={() => setOpen(!open)} className="min-h-[48px] rounded-full border-2 border-dashed border-[#116149] px-4 text-base font-bold text-[#116149]">🔑 {t.authLogin}</button>
-      {open && (
-        <span className="absolute right-0 z-30 mt-2 block w-72 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-[#e2ece6]">
-          <span className="flex gap-2">
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t.authCode} autoComplete="off" className="min-h-[52px] w-full rounded-xl border border-[#dbe7e0] px-3 text-base outline-none" />
-            <button onClick={() => { const s = scopeForCode(code); if (s) { saveAuth(s); setOpen(false); setErr('') } else setErr(t.wrong) }} className="min-h-[52px] shrink-0 rounded-xl bg-[#147a5a] px-4 font-extrabold text-white">OK</button>
-          </span>
-          {err && <span className="mt-2 block text-base font-bold text-[#c0392b]">{err}</span>}
-        </span>
-      )}
-    </span>
-  )
-}
 
 
+function slotHour(sl) { const m = sl.match(/(\d+):\d+ (AM|PM)/); return m ? (+m[1] % 12) + (m[2] === 'PM' ? 12 : 0) : 0 }
 function slotsFor(d) {
   const m = String(d.timing || '').match(/(\d+)\s*(am|pm)\s*[–-]\s*(\d+)\s*(am|pm)/i)
   let start = 9, end = 14
@@ -385,7 +349,7 @@ function BookingForm({ d, t, onBack, onBook }) {
         </div>
         <p className="mt-5 text-base font-extrabold">{t.chooseTime}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {slotsFor(d).map((sl) => <button key={sl} onClick={() => setSlot(sl)} className={`min-h-[52px] rounded-full px-4 text-base font-extrabold ${slot === sl ? 'bg-[#147a5a] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{sl}</button>)}
+          {slotsFor(d).map((sl) => { const past = day === 0 && slotHour(sl) <= new Date().getHours(); return <button key={sl} disabled={past} onClick={() => setSlot(sl)} className={`min-h-[52px] rounded-full px-4 text-base font-extrabold ${past ? 'bg-[#f1f1f1] text-[#b5b5b5] line-through' : slot === sl ? 'bg-[#147a5a] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{sl}</button> })}
         </div>
         <label className="mt-5 block text-base font-extrabold">{t.reason}</label>
         <input value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
