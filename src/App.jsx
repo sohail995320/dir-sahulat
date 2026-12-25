@@ -25,8 +25,8 @@ const SPECIALTIES = ['All', 'Medical', 'Surgery', 'Children', 'Gyne', 'Eye', 'De
 
 const L = {
   ps: { tagline: 'هر سهولت، یو ځای', search: 'ډاکټر، کلینیک یا تخصص ولټوئ…', cats: { doctors: 'ډاکټران', pharmacy: 'درملتون', labs: 'لیب', food: 'خوړه', grocery: 'راشن', services: 'خدمتونه', offices: 'دفترونه', transport: 'ټرانسپورټ' }, soon: 'ژر راځي', hero: 'ډاکټر نن شته؟ له کوره له وتلو مخکې وګورئ', heroSub: 'یوازې باوري کلینیک خلک حالت تازه کوي — دروغ نشته.', availableToday: 'نن شته', allDoctors: 'ټول ډاکټران', fee: 'فیس', token: 'ټوکن په WhatsApp', share: 'شریک کړئ', verified: 'باوري', partner: 'کلینیک لرئ؟ له Sahulat سره یوځای شئ', partnerSub: 'خپل ډاکټر وړیا ولیکئ، هر سهار یو ټپ — ناروغان پخپله راځي.', join: 'پارټنر جوړ شئ', how: 'دا څنګه کار کوي', steps: ['ډاکټر ولټوئ', 'نننی حالت وګورئ', 'ټوکن واخلئ او لاړ شئ'], sample: 'دا نمونه (ټیسټ) معلومات دي — اصلي ډاکټران ژر راځي. له سفر مخکې تصدیق وکړئ.', noResult: 'ډاکټر ونه موندل شو. بل تخصص یا ښار وټاکئ.', back: 'بیرته', authLogin: 'باوري کس یاست؟ کوډ واچوئ', authCode: 'کوډ', authOn: 'باوري حالت چالان دی', authOff: 'بند کړئ', wrong: 'کوډ سم نه دی', updated: 'تازه شو', noUpdate: 'نن تازه معلومات نشته — عادي وخت وګورئ', status: { available: '🟢 نن شته', rush: '🟠 ګڼه ګوڼه', leave: '🔴 نن رخصت', closed: '🔴 بند دی' }, setStatus: 'حالت وټاکئ:' },
-  ur: { tagline: 'ہر سہولت، ایک جگہ', search: 'ڈاکٹر، کلینک یا شعبہ تلاش کریں…', cats: { doctors: 'ڈاکٹرز', pharmacy: 'فارمیسی', labs: 'لیب', food: 'کھانا', grocery: 'راشن', services: 'خدمات', offices: 'دفاتر', transport: 'ٹرانسپورٹ' }, soon: 'جلد آ رہا ہے', hero: 'ڈاکٹر آج موجود ہے؟ گھر سے نکلنے سے پہلے دیکھیں', heroSub: 'صرف مجاز کلینک عملہ حالت تازہ کرتا ہے — جھوٹ نہیں۔', availableToday: 'آج موجود', allDoctors: 'تمام ڈاکٹرز', fee: 'فیس', token: 'WhatsApp پر ٹوکن', share: 'شیئر کریں', verified: 'تصدیق شدہ', partner: 'کلینک ہے؟ Sahulat سے جڑیں', partnerSub: 'اپنا ڈاکٹر مفت درج کریں، ہر صبح ایک ٹیپ — مریض خود آئیں گے۔', join: 'پارٹنر بنیں', how: 'یہ کیسے کام کرتا ہے', steps: ['ڈاکٹر تلاش کریں', 'آج کی حالت دیکھیں', 'ٹوکن لیں اور جائیں'], sample: 'یہ نمونہ (ٹیسٹ) معلومات ہیں — اصل ڈاکٹرز جلد آ رہے ہیں۔ سفر سے پہلے تصدیق کریں۔', noResult: 'ڈاکٹر نہیں ملا۔ دوسرا شعبہ یا شہر منتخب کریں۔', back: 'واپس', authLogin: 'مجاز فرد ہیں؟ کوڈ درج کریں', authCode: 'کوڈ', authOn: 'مجاز موڈ آن ہے', authOff: 'بند کریں', wrong: 'کوڈ درست نہیں', updated: 'تازہ ہوا', noUpdate: 'آج تازہ معلومات نہیں — معمول کا وقت دیکھیں', status: { available: '🟢 آج موجود', rush: '🟠 رش ہے', leave: '🔴 آج چھٹی', closed: '🔴 بند ہے' }, setStatus: 'حالت منتخب کریں:' },
-  en: { tagline: 'Har sahulat, ek jagah', search: 'Search doctor, clinic or specialty…', cats: { doctors: 'Doctors', pharmacy: 'Pharmacy', labs: 'Labs', food: 'Food', grocery: 'Grocery', services: 'Home Services', offices: 'Offices', transport: 'Transport' }, soon: 'Coming Soon', hero: 'Is the doctor in today? Check before leaving home', heroSub: 'Only authorised clinic staff update status — no lies.', availableToday: 'Available today', allDoctors: 'All Doctors', fee: 'Fee', token: 'Token on WhatsApp', share: 'Share', verified: 'Verified', partner: 'Run a clinic? Join Sahulat', partnerSub: 'List your doctor free. One tap each morning — patients come to you.', join: 'Become a Partner', how: 'How it works', steps: ['Find a doctor', 'Check today’s status', 'Get token & go'], sample: 'Sample (test) data — real doctors coming soon. Please confirm before travelling.', noResult: 'No doctor found. Try another specialty or city.', back: 'Back', authLogin: 'Authorised? Enter code', authCode: 'Code', authOn: 'Authorised mode on', authOff: 'Turn off', wrong: 'Wrong code', updated: 'Updated', noUpdate: 'No fresh update today — see normal timing', status: { available: '🟢 Available today', rush: '🟠 Rush / busy', leave: '🔴 On leave today', closed: '🔴 Closed' }, setStatus: 'Set status:' },
+  ur: { tagline: 'ہر سہولت، ایک جگہ', search: 'ڈاکٹر، کلینک یا شعبہ تلاش کریں…', cats: { doctors: 'ڈاکٹرز', pharmacy: 'فارمیسی', labs: 'لیب', food: 'کھانا', grocery: 'راشن', services: 'خدمات', offices: 'دفاتر', transport: 'ٹرانسپورٹ' }, soon: 'جلد آ رہا ہے', hero: 'ڈاکٹر آج موجود ہے؟ گھر سے نکلنے سے پہلے دیکھیں', heroSub: 'صرف مجاز کلینک عملہ حالت تازہ کرتا ہے — جھوٹ نہیں۔', availableToday: 'آج موجود', allDoctors: 'تمام ڈاکٹرز', fee: 'فیس', token: 'WhatsApp پر ٹوکن', share: 'شیئر کریں', verified: 'تصدیق شدہ', partner: 'کلینک ہے؟ Sahulat سے جڑیں', partnerSub: 'اپنا ڈاکٹر مفت درج کریں، ہر صبح ایک ٹیپ — مریض خود آئیں گے۔', join: 'پارٹنر بنیں', how: 'یہ کیسے کام کرتا ہے', steps: ['ڈاکٹر تلاش کریں', 'آج کی حالت دیکھیں', 'اپائنٹمنٹ بک کریں اور جائیں'], sample: 'یہ نمونہ (ٹیسٹ) معلومات ہیں — اصل ڈاکٹرز جلد آ رہے ہیں۔ سفر سے پہلے تصدیق کریں۔', noResult: 'ڈاکٹر نہیں ملا۔ دوسرا شعبہ یا شہر منتخب کریں۔', back: 'واپس', authLogin: 'مجاز فرد ہیں؟ کوڈ درج کریں', authCode: 'کوڈ', authOn: 'مجاز موڈ آن ہے', authOff: 'بند کریں', wrong: 'کوڈ درست نہیں', updated: 'تازہ ہوا', noUpdate: 'آج تازہ معلومات نہیں — معمول کا وقت دیکھیں', status: { available: '🟢 آج موجود', rush: '🟠 رش ہے', leave: '🔴 آج چھٹی', closed: '🔴 بند ہے' }, setStatus: 'حالت منتخب کریں:', book:'اپائنٹمنٹ بک کریں', myAppts:'میری اپائنٹمنٹس', patientName:'مریض کا نام', phone:'موبائل نمبر', chooseDay:'دن منتخب کریں', chooseTime:'وقت منتخب کریں', reason:'بیماری / وجہ (اختیاری)', confirmBook:'بکنگ پکی کریں', booked:'اپائنٹمنٹ بک ہو گئی!', tokenNo:'ٹوکن نمبر', sendClinic:'کلینک کو WhatsApp پر بھیجیں', cancel:'منسوخ کریں', noAppts:'ابھی کوئی اپائنٹمنٹ نہیں۔ ڈاکٹر منتخب کر کے بک کریں۔', fillAll:'نام، موبائل نمبر، دن اور وقت ضرور منتخب کریں', today:'آج', tomorrow:'کل', feeAtClinic:'فیس کلینک پر ادا کریں', arrive:'وقت سے 15 منٹ پہلے پہنچیں', pendingNote:'حتمی تصدیق کلینک WhatsApp پر کرے گا' },
+  en: { tagline: 'Har sahulat, ek jagah', search: 'Search doctor, clinic or specialty…', cats: { doctors: 'Doctors', pharmacy: 'Pharmacy', labs: 'Labs', food: 'Food', grocery: 'Grocery', services: 'Home Services', offices: 'Offices', transport: 'Transport' }, soon: 'Coming Soon', hero: 'Is the doctor in today? Check before leaving home', heroSub: 'Only authorised clinic staff update status — no lies.', availableToday: 'Available today', allDoctors: 'All Doctors', fee: 'Fee', token: 'Token on WhatsApp', share: 'Share', verified: 'Verified', partner: 'Run a clinic? Join Sahulat', partnerSub: 'List your doctor free. One tap each morning — patients come to you.', join: 'Become a Partner', how: 'How it works', steps: ['Find a doctor', 'Check today’s status', 'Book appointment & go'], sample: 'Sample (test) data — real doctors coming soon. Please confirm before travelling.', noResult: 'No doctor found. Try another specialty or city.', back: 'Back', authLogin: 'Authorised? Enter code', authCode: 'Code', authOn: 'Authorised mode on', authOff: 'Turn off', wrong: 'Wrong code', updated: 'Updated', noUpdate: 'No fresh update today — see normal timing', status: { available: '🟢 Available today', rush: '🟠 Rush / busy', leave: '🔴 On leave today', closed: '🔴 Closed' }, setStatus: 'Set status:', book:'Book Appointment', myAppts:'My Appointments', patientName:'Patient name', phone:'Mobile number', chooseDay:'Choose day', chooseTime:'Choose time', reason:'Problem / reason (optional)', confirmBook:'Confirm Booking', booked:'Appointment booked!', tokenNo:'Token No.', sendClinic:'Send to clinic on WhatsApp', cancel:'Cancel', noAppts:'No appointments yet. Pick a doctor and book.', fillAll:'Please fill name, mobile, day and time', today:'Today', tomorrow:'Tomorrow', feeAtClinic:'Pay fee at clinic', arrive:'Arrive 15 minutes early', pendingNote:'Clinic will confirm finally on WhatsApp' },
 }
 
 const statusStyle = {
@@ -44,6 +44,10 @@ export default function App() {
   const [spec, setSpec] = useState('All')
   const [doctors, setDoctors] = useState(DOCTORS)
   const [selected, setSelected] = useState(null)
+  const [booking, setBooking] = useState(null)
+  const [showMy, setShowMy] = useState(false)
+  const [appts, setAppts] = useState(() => { try { return JSON.parse(localStorage.getItem('sahulat-appts') || '[]') } catch { return [] } })
+  const saveAppts = (a) => { setAppts(a); localStorage.setItem('sahulat-appts', JSON.stringify(a)) }
   const [auth, setAuth] = useState(() => localStorage.getItem('ds-auth') || null)
   const t = L[lang] || L.ur
   const installT = STRINGS[lang] || STRINGS.ur
@@ -94,6 +98,7 @@ export default function App() {
             </select>
             <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
+          <button onClick={() => { setShowMy(true); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.length ? ` (${appts.length})` : ''}</button>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
               <button key={l} onClick={() => setLangSave(l)} className={`min-h-[44px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
@@ -114,8 +119,12 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 lg:px-8">
-        {selected ? (
-          <DoctorDetail d={selected} t={t} auth={auth} onBack={() => setSelected(null)} onUpdate={updateDoctor} />
+        {booking ? (
+          <BookingForm d={booking} t={t} onBack={() => setBooking(null)} onBook={(a) => saveAppts([a, ...appts])} />
+        ) : showMy ? (
+          <MyAppointments appts={appts} t={t} onBack={() => setShowMy(false)} onCancel={(id) => saveAppts(appts.filter((a) => a.id !== id))} />
+        ) : selected ? (
+          <DoctorDetail d={selected} t={t} auth={auth} onBack={() => setSelected(null)} onUpdate={updateDoctor} onBook={() => { setBooking(selected); window.scrollTo(0,0) }} />
         ) : (
           <>
             <section className="mt-5 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-8 text-white shadow-lg lg:px-12 lg:py-12">
@@ -148,7 +157,7 @@ export default function App() {
             ) : (
               <section className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {visible.map((d) => (
-                  <DoctorCard key={d.id} d={d} t={t} onOpen={() => { setSelected(d); window.scrollTo(0, 0) }} />
+                  <DoctorCard key={d.id} d={d} t={t} onBook={() => { setBooking(d); window.scrollTo(0,0) }} onOpen={() => { setSelected(d); window.scrollTo(0, 0) }} />
                 ))}
               </section>
             )}
@@ -176,7 +185,7 @@ export default function App() {
               </a>
             </section>
 
-            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v12 — Sahulat)</span></p>
+            <p className="mt-8 text-base text-[#5b6f66]">{t.sample} <span className="opacity-60">(Design v13 — Appointments)</span></p>
           </>
         )}
       </main>
@@ -203,7 +212,7 @@ export default function App() {
   )
 }
 
-function DoctorCard({ d, t, onOpen }) {
+function DoctorCard({ d, t, onOpen, onBook }) {
   const fresh = d.updatedDay === todayKey()
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[#e2ece6] transition hover:shadow-md">
@@ -223,10 +232,9 @@ function DoctorCard({ d, t, onOpen }) {
         <span className="mt-2 text-sm text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : t.noUpdate}</span>
       </button>
       <div className="flex gap-2 border-t border-[#eef3f0] p-3">
-        <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, mujhe ${d.name} (${d.hospital}) ka token chahiye. Aaj ki timing: ${d.timing}`)}`} target="_blank" rel="noreferrer"
-          className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-base font-extrabold text-white">
-          <MessageCircle size={20} /> {t.token}
-        </a>
+        <button onClick={onBook} className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-base font-extrabold text-white">
+          <CalendarDays size={20} /> {t.book}
+        </button>
         <a href={`https://wa.me/?text=${encodeURIComponent(`${d.name} — ${d.hospital}, ${d.days} ${d.timing}. Aaj: ${t.status[d.todayStatus]}. Sahulat par dekhein.`)}`} target="_blank" rel="noreferrer" aria-label={t.share}
           className="flex min-h-[52px] w-14 items-center justify-center rounded-2xl bg-[#e3f2ea] text-[#0b3d2e]">
           <Share2 size={20} />
@@ -236,7 +244,7 @@ function DoctorCard({ d, t, onOpen }) {
   )
 }
 
-function DoctorDetail({ d, t, auth, onBack, onUpdate }) {
+function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
   const fresh = d.updatedDay === todayKey()
   return (
     <div className="mx-auto mt-5 max-w-3xl">
@@ -265,10 +273,9 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate }) {
             </div>
           </div>
         )}
-        <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, mujhe ${d.name} (${d.hospital}) ka token chahiye. Aaj ki timing: ${d.timing}`)}`} target="_blank" rel="noreferrer"
-          className="mt-6 flex min-h-[64px] items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">
-          <MessageCircle size={24} /> {t.token}
-        </a>
+        <button onClick={onBook} className="mt-6 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">
+          <CalendarDays size={24} /> {t.book}
+        </button>
       </article>
     </div>
   )
@@ -297,5 +304,105 @@ function AuthBox({ t, auth, saveAuth }) {
         </span>
       )}
     </span>
+  )
+}
+
+
+function slotsFor(d) {
+  const m = String(d.timing || '').match(/(\d+)\s*(am|pm)\s*[–-]\s*(\d+)\s*(am|pm)/i)
+  let start = 9, end = 14
+  if (m) { start = (+m[1] % 12) + (m[2].toLowerCase() === 'pm' ? 12 : 0); end = (+m[3] % 12) + (m[4].toLowerCase() === 'pm' ? 12 : 0) }
+  const out = []
+  for (let h = start; h < end; h++) for (const min of [0, 30]) {
+    const hh = h % 12 === 0 ? 12 : h % 12
+    out.push(`${hh}:${min === 0 ? '00' : '30'} ${h >= 12 ? 'PM' : 'AM'}`)
+  }
+  return out
+}
+
+function BookingForm({ d, t, onBack, onBook }) {
+  const days = [0, 1, 2].map((n) => { const dt = new Date(); dt.setDate(dt.getDate() + n); return dt })
+  const [name, setName] = useState(() => localStorage.getItem('sahulat-name') || '')
+  const [phone, setPhone] = useState(() => localStorage.getItem('sahulat-phone') || '')
+  const [day, setDay] = useState(0)
+  const [slot, setSlot] = useState('')
+  const [reason, setReason] = useState('')
+  const [err, setErr] = useState('')
+  const [done, setDone] = useState(null)
+  const dayLabel = (dt, i) => `${i === 0 ? t.today : i === 1 ? t.tomorrow : ''} ${dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}`.trim()
+  const confirm = () => {
+    if (!name.trim() || phone.replace(/\D/g, '').length < 10 || !slot) { setErr(t.fillAll); return }
+    localStorage.setItem('sahulat-name', name.trim()); localStorage.setItem('sahulat-phone', phone.trim())
+    const appt = { id: Date.now(), token: 'S-' + String(Date.now()).slice(-4), doctorId: d.id, doctor: d.name, hospital: d.hospital, specialty: d.specialty, fee: d.fee || '', name: name.trim(), phone: phone.trim(), date: days[day].toISOString().slice(0, 10), dateLabel: dayLabel(days[day], day), slot, reason: reason.trim() }
+    onBook(appt); setDone(appt); window.scrollTo(0, 0)
+  }
+  if (done) return (
+    <div className="mx-auto mt-5 max-w-2xl">
+      <div className="rounded-3xl bg-white p-6 text-center shadow-sm ring-1 ring-[#e2ece6] lg:p-10">
+        <p className="text-6xl">✅</p>
+        <h2 className="mt-3 text-3xl font-extrabold">{t.booked}</h2>
+        <p className="mt-4 inline-block rounded-2xl bg-[#e3f2ea] px-6 py-3 text-2xl font-extrabold text-[#0b3d2e]">{t.tokenNo} {done.token}</p>
+        <div className="mt-5 space-y-1 text-lg">
+          <p><b>{done.doctor}</b> — {done.hospital}</p>
+          <p>📅 {done.dateLabel} • 🕐 {done.slot}</p>
+          <p>👤 {done.name} • 📱 {done.phone}</p>
+          {done.fee ? <p>{t.fee} Rs {done.fee} — {t.feeAtClinic}</p> : <p>{t.feeAtClinic}</p>}
+          <p className="text-[#5b6f66]">{t.arrive}. {t.pendingNote}.</p>
+        </div>
+        <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${done.token}, ${done.doctor} (${done.hospital}), ${done.dateLabel} ${done.slot}, Patient: ${done.name}, Mobile: ${done.phone}${done.reason ? ', Masla: ' + done.reason : ''}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer"
+          className="mt-6 flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white"><MessageCircle size={22} /> {t.sendClinic}</a>
+        <button onClick={onBack} className="mt-3 min-h-[56px] w-full rounded-2xl bg-[#e3f2ea] text-lg font-extrabold text-[#0b3d2e]">{t.back}</button>
+      </div>
+    </div>
+  )
+  return (
+    <div className="mx-auto mt-5 max-w-2xl">
+      <button onClick={onBack} className="flex min-h-[52px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold shadow-sm"><ArrowLeft size={22} /> {t.back}</button>
+      <div className="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e2ece6]">
+        <h2 className="text-2xl font-extrabold">📅 {t.book}</h2>
+        <p className="mt-1 text-lg"><b>{d.name}</b> — {d.hospital} • {d.days} • {d.timing}{d.fee ? ` • ${t.fee} Rs ${d.fee}` : ''}</p>
+        <label className="mt-5 block text-base font-extrabold">{t.patientName}</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+        <label className="mt-4 block text-base font-extrabold">{t.phone}</label>
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="03xx-xxxxxxx" className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+        <p className="mt-5 text-base font-extrabold">{t.chooseDay}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {days.map((dt, i) => <button key={i} onClick={() => setDay(i)} className={`min-h-[52px] rounded-full px-5 text-base font-extrabold ${day === i ? 'bg-[#0b3d2e] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{dayLabel(dt, i)}</button>)}
+        </div>
+        <p className="mt-5 text-base font-extrabold">{t.chooseTime}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {slotsFor(d).map((sl) => <button key={sl} onClick={() => setSlot(sl)} className={`min-h-[52px] rounded-full px-4 text-base font-extrabold ${slot === sl ? 'bg-[#147a5a] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{sl}</button>)}
+        </div>
+        <label className="mt-5 block text-base font-extrabold">{t.reason}</label>
+        <input value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+        {err && <p className="mt-3 font-bold text-[#c0392b]">{err}</p>}
+        <button onClick={confirm} className="mt-6 min-h-[64px] w-full rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">✅ {t.confirmBook}</button>
+        <p className="mt-3 text-center text-base text-[#5b6f66]">{t.feeAtClinic} • {t.pendingNote}</p>
+      </div>
+    </div>
+  )
+}
+
+function MyAppointments({ appts, t, onBack, onCancel }) {
+  return (
+    <div className="mx-auto mt-5 max-w-2xl">
+      <button onClick={onBack} className="flex min-h-[52px] items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold shadow-sm"><ArrowLeft size={22} /> {t.back}</button>
+      <h2 className="mt-4 text-2xl font-extrabold">📅 {t.myAppts}</h2>
+      {appts.length === 0 ? <p className="mt-4 rounded-3xl bg-white p-8 text-center text-lg text-[#5b6f66] shadow-sm">{t.noAppts}</p> : (
+        <div className="mt-4 space-y-3">
+          {appts.map((a) => (
+            <article key={a.id} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#e2ece6]">
+              <p className="flex flex-wrap items-center justify-between gap-2"><b className="text-lg">{a.doctor}</b><span className="rounded-full bg-[#e3f2ea] px-3 py-1 font-extrabold text-[#0b3d2e]">{t.tokenNo} {a.token}</span></p>
+              <p className="mt-1 text-base text-[#33463c]">{a.hospital} • 📅 {a.dateLabel} • 🕐 {a.slot}</p>
+              <p className="text-base text-[#5b6f66]">👤 {a.name} • 📱 {a.phone}</p>
+              <div className="mt-3 flex gap-2">
+                <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${a.token}, ${a.doctor} (${a.hospital}), ${a.dateLabel} ${a.slot}, Patient: ${a.name}, Mobile: ${a.phone}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer" className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] font-extrabold text-white"><MessageCircle size={20} /> WhatsApp</a>
+                <button onClick={() => onCancel(a.id)} className="min-h-[52px] rounded-2xl bg-[#fbe7e4] px-5 font-extrabold text-[#c0392b]">{t.cancel}</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
