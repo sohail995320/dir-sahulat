@@ -52,6 +52,7 @@ export default function App() {
   const [clinicProfile, setClinicProfile] = useState(null)
   const [showClinic, setShowClinic] = useState(false)
   const t = L[lang] || L.ur
+  useEffect(() => { document.title = showClinic ? `${t.clinic} — Sahulat سہولت` : showMy ? `${t.myAppts} — Sahulat سہولت` : booking ? `${t.book} — ${booking.name} | Sahulat` : selected ? `${selected.name} — Sahulat سہولت` : 'Sahulat سہولت — Doctor Appointment in Timergara, Dir | Book Doctor Online' })
   const installT = STRINGS[lang] || STRINGS.ur
 
   const saveAuth = (a) => { setAuth(a); a ? localStorage.setItem('ds-auth', a) : localStorage.removeItem('ds-auth') }
@@ -90,7 +91,7 @@ export default function App() {
       <header className="sticky top-0 z-20 bg-[#0b3d2e] text-white shadow-md">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-3 lg:px-8">
           <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
-            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" className="h-11 w-11 rounded-xl" />
+            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Sahulat logo" className="h-11 w-11 rounded-xl" />
             <span className="leading-tight">
               <span className="block text-xl font-extrabold tracking-tight">Sahulat <span className="font-bold text-emerald-200">سہولت</span></span>
               <span className="block text-xs text-emerald-100/80">{t.tagline} • Sahulat</span>
