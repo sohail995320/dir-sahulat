@@ -154,3 +154,7 @@ export async function setAppointmentToken(id, token) {
   const db = await getDb(); if (!db) return false
   try { const { doc, updateDoc } = await import('firebase/firestore'); await updateDoc(doc(db, 'appointments', id), { token }); return true } catch { return false }
 }
+export async function clinicResetPassword(email) {
+  const auth = await getAuthSvc(); if (!auth) return false
+  try { const { sendPasswordResetEmail } = await import('firebase/auth'); await sendPasswordResetEmail(auth, email); return true } catch { return false }
+}
