@@ -34,7 +34,7 @@ const statusStyle = {
   leave: 'bg-[#fbe7e4] text-[#c0392b]',
   closed: 'bg-[#fbe7e4] text-[#c0392b]',
 }
-const todayKey = () => new Date().toISOString().slice(0, 10)
+const todayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
 
 export default function App() {
   const [lang, setLang] = useState(() => { const saved = localStorage.getItem('ds-lang'); return saved === 'en' ? 'en' : 'ur' })
@@ -77,10 +77,11 @@ export default function App() {
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return doctors
+      .filter((d) => !d.city || d.city === city)
       .filter((d) => spec === 'All' || d.specialty === spec)
       .filter((d) => !q || `${d.name} ${d.specialty} ${d.hospital}`.toLowerCase().includes(q))
       .sort((a, b) => (a.todayStatus === 'available' ? 0 : 1) - (b.todayStatus === 'available' ? 0 : 1))
-  }, [doctors, spec, query])
+  }, [doctors, spec, query, city])
 
   const updateDoctor = (id, status) => {
     const stamp = { todayStatus: status, updatedAt: new Date().toISOString(), updatedDay: todayKey() }
@@ -147,7 +148,7 @@ export default function App() {
               <h2 className="max-w-3xl text-2xl font-extrabold leading-tight lg:text-4xl">{t.hero}</h2>
               <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
               <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
-                <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available').length} {t.availableToday}</span>
+                <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available' && d.updatedDay === todayKey()).length} {t.availableToday}</span>
                 <span className="rounded-full bg-white/15 px-4 py-2">📍 {t.cityNames[city]}</span><span className="rounded-full bg-[#f4c542] px-4 py-2 text-[#10231b]">🎟️ Token booking</span><span className="rounded-full bg-white/15 px-4 py-2">💬 WhatsApp</span>
               </div>
             </section>
@@ -309,11 +310,12 @@ function BookingForm({ d, t, onBack, onBook }) {
   const [reason, setReason] = useState('')
   const [err, setErr] = useState('')
   const [done, setDone] = useState(null)
+  const [busy, setBusy] = useState(false)
   const dayLabel = (dt, i) => `${i === 0 ? t.today : i === 1 ? t.tomorrow : ''} ${dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}`.trim()
-  const confirm = () => {
+  const confirm = () => { if (busy) return; setBusy(true); setTimeout(()=>setBusy(false),3000)
     if (!name.trim() || phone.replace(/\D/g, '').length < 10 || !slot) { setErr(t.fillAll); return }
     localStorage.setItem('sahulat-name', name.trim()); localStorage.setItem('sahulat-phone', phone.trim())
-    const appt = { id: Date.now(), token: 'S-' + String(Date.now()).slice(-4), doctorId: d.id, doctor: d.name, hospital: d.hospital, specialty: d.specialty, fee: d.fee || '', name: name.trim(), phone: phone.trim(), date: days[day].toISOString().slice(0, 10), dateLabel: dayLabel(days[day], day), slot, reason: reason.trim() }
+    const appt = { id: Date.now(), token: 'S-' + String(Date.now()).slice(-4), doctorId: d.id, doctor: d.name, hospital: d.hospital, specialty: d.specialty, fee: d.fee || '', name: name.trim(), phone: phone.trim(), date: todayKey(days[day]), clinicWhatsapp: d.whatsapp || '', dateLabel: dayLabel(days[day], day), slot, reason: reason.trim() }
     onBook(appt); setDone(appt); window.scrollTo(0, 0); submitAppointment(appt).then((docId) => { if (docId) { const upd = { ...appt, docId, live: true }; onBook([upd]); setDone(upd) } })
   }
   if (done) return (
@@ -330,7 +332,7 @@ function BookingForm({ d, t, onBack, onBook }) {
           <p className="text-[#5b6f66]">{t.arrive}. {t.pendingNote}.</p>
           {done.live ? <p className="font-bold text-[#0f7a5c]">{t.liveSaved}</p> : null}
         </div>
-        <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${done.token}, ${done.doctor} (${done.hospital}), ${done.dateLabel} ${done.slot}, Patient: ${done.name}, Mobile: ${done.phone}${done.reason ? ', Masla: ' + done.reason : ''}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer"
+        <a href={`https://wa.me/${String(done.clinicWhatsapp||'').replace(/\D/g,'').replace(/^0/,'92')}?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${done.token}, ${done.doctor} (${done.hospital}), ${done.dateLabel} ${done.slot}, Patient: ${done.name}, Mobile: ${done.phone}${done.reason ? ', Masla: ' + done.reason : ''}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer"
           className="mt-6 flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white"><MessageCircle size={22} /> {t.sendClinic}</a>
         <button onClick={onBack} className="mt-3 min-h-[56px] w-full rounded-2xl bg-[#e3f2ea] text-lg font-extrabold text-[#0b3d2e]">{t.back}</button>
       </div>
@@ -378,7 +380,7 @@ function MyAppointments({ appts, t, onBack, onCancel, onRefresh }) {
               <p className="mt-1 text-base text-[#33463c]">{a.hospital} • 📅 {a.dateLabel} • 🕐 {a.slot}</p>
               <p className="text-base text-[#5b6f66]">👤 {a.name} • 📱 {a.phone}</p>{a.status && <p className={`mt-1 font-extrabold ${a.status.startsWith('cancelled') ? 'text-[#c0392b]' : a.status === 'confirmed' ? 'text-[#0f7a5c]' : 'text-[#b45f06]'}`}>{a.status === 'cancelled-by-patient' ? '❌ ' + t.cancelledByPatient : a.status === 'confirmed' ? '✅ ' + t.confirmed : '⏳ ' + t.pending}</p>}
               <div className="mt-3 flex gap-2">
-                <a href={`https://wa.me/?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${a.token}, ${a.doctor} (${a.hospital}), ${a.dateLabel} ${a.slot}, Patient: ${a.name}, Mobile: ${a.phone}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer" className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] font-extrabold text-white"><MessageCircle size={20} /> WhatsApp</a>
+                <a href={`https://wa.me/${String(a.clinicWhatsapp||'').replace(/\D/g,'').replace(/^0/,'92')}?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${a.token}, ${a.doctor} (${a.hospital}), ${a.dateLabel} ${a.slot}, Patient: ${a.name}, Mobile: ${a.phone}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer" className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] font-extrabold text-white"><MessageCircle size={20} /> WhatsApp</a>
                 <button onClick={() => onCancel(a)} className="min-h-[52px] rounded-2xl bg-[#fbe7e4] px-5 font-extrabold text-[#c0392b]">{t.cancel}</button>
               </div>
             </article>

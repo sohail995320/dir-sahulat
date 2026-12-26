@@ -121,7 +121,7 @@ export async function updateDoctorStatusLive(id, status) {
   const db = await getDb(); if (!db) return false
   try {
     const { doc, updateDoc } = await import('firebase/firestore')
-    await updateDoc(doc(db, 'doctors', id), { todayStatus: status, updatedAt: new Date().toISOString(), updatedDay: new Date().toISOString().slice(0,10) })
+    await updateDoc(doc(db, 'doctors', id), { todayStatus: status, updatedAt: new Date().toISOString(), updatedDay: (()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})() })
     return true
   } catch { return false }
 }
@@ -166,7 +166,7 @@ export async function approveRegistration(r) {
   const db = await getDb(); if (!db) return false
   try {
     const { collection, addDoc, doc, setDoc, updateDoc } = await import('firebase/firestore')
-    const ref = await addDoc(collection(db, 'doctors'), { name: r.doctorName.startsWith('Dr') ? r.doctorName : 'Dr. ' + r.doctorName, specialty: r.specialty, hospital: `${r.clinicName}, ${r.address}, ${r.city}`, days: r.days, timing: r.timing, fee: Number(r.fee) || 0, todayStatus: 'available', updatedDay: new Date().toISOString().slice(0,10), whatsapp: r.whatsapp, city: r.city })
+    const ref = await addDoc(collection(db, 'doctors'), { name: r.doctorName.startsWith('Dr') ? r.doctorName : 'Dr. ' + r.doctorName, specialty: r.specialty, hospital: `${r.clinicName}, ${r.address}, ${r.city}`, days: r.days, timing: r.timing, fee: Number(r.fee) || 0, todayStatus: 'available', updatedDay: (()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})(), whatsapp: r.whatsapp, city: r.city })
     await setDoc(doc(db, 'clinicUsers', r.uid), { doctorId: ref.id, clinicName: r.clinicName, role: 'clinic' })
     await updateDoc(doc(db, 'clinicRegistrations', r.id), { status: 'approved' })
     return true
