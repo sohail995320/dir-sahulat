@@ -290,13 +290,18 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
 
 function slotHour(sl) { const m = sl.match(/(\d+):\d+ (AM|PM)/); return m ? (+m[1] % 12) + (m[2] === 'PM' ? 12 : 0) : 0 }
 function slotsFor(d) {
-  const m = String(d.timing || '').match(/(\d+)\s*(am|pm)\s*[–-]\s*(\d+)\s*(am|pm)/i)
-  let start = 9, end = 14
-  if (m) { start = (+m[1] % 12) + (m[2].toLowerCase() === 'pm' ? 12 : 0); end = (+m[3] % 12) + (m[4].toLowerCase() === 'pm' ? 12 : 0) }
+  const m = String(d.timing || '').match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[\u2013-]\s*(\d+)(?::(\d+))?\s*(am|pm)/i)
+  let start = 9 * 60, end = 14 * 60
+  if (m) {
+    start = ((+m[1] % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0)) * 60 + (+(m[2] || 0))
+    end = ((+m[4] % 12) + (m[6].toLowerCase() === 'pm' ? 12 : 0)) * 60 + (+(m[5] || 0))
+    if (end <= start) end += 12 * 60
+  }
   const out = []
-  for (let h = start; h < end; h++) for (const min of [0, 30]) {
+  for (let t = start; t < end; t += 30) {
+    const h = Math.floor(t / 60) % 24, min = t % 60
     const hh = h % 12 === 0 ? 12 : h % 12
-    out.push(`${hh}:${min === 0 ? '00' : '30'} ${h >= 12 ? 'PM' : 'AM'}`)
+    out.push(`${hh}:${String(min).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`)
   }
   return out
 }
