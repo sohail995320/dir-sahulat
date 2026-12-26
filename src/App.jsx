@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
-import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration, clinicResetPassword } from './lib/firebase.js'
+import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration, clinicResetPassword, fetchRegistrations, approveRegistration, rejectRegistration, deleteDoctor } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -51,7 +51,7 @@ export default function App() {
   const [clinicUser, setClinicUser] = useState(null)
   const [clinicProfile, setClinicProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(true)
-  const [showClinic, setShowClinic] = useState(() => location.hash === '#clinic')
+  const [showClinic, setShowClinic] = useState(() => location.hash === '#clinic' || location.hash === '#admin')
   useEffect(() => { const h = showClinic ? '#clinic' : showMy ? '#appointments' : ''; if (location.hash !== h) history.replaceState(null, '', h || location.pathname) }, [showClinic, showMy])
   const t = L[lang] || L.ur
   useEffect(() => { document.title = showClinic ? `${t.clinic} — Sahulat سہولت` : showMy ? `${t.myAppts} — Sahulat سہولت` : booking ? `${t.book} — ${booking.name} | Sahulat` : selected ? `${selected.name} — Sahulat سہولت` : 'Sahulat سہولت — Doctor Appointment in Timergara, Dir | Book Doctor Online' })
@@ -540,10 +540,39 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
                 </div>
               </article>
             ))}
+            {profile.role === 'admin' && <AdminSection doctors={doctors} />}
             <button onClick={() => clinicSignOut()} className="mt-5 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.logout}</button>
           </>
         )}
       </div>
+    </div>
+  )
+}
+
+function AdminSection({ doctors }) {
+  const [regs, setRegs] = useState([])
+  const [msg, setMsg] = useState('')
+  useEffect(() => { fetchRegistrations().then(setRegs) }, [])
+  const pending = regs.filter((r) => r.status === 'pending')
+  return (
+    <div className="mt-6 rounded-2xl bg-[#fff8e1] p-4 ring-1 ring-[#f4c542]">
+      <h3 className="text-xl font-extrabold">👑 Admin Panel</h3>
+      <p className="mt-1 font-bold">Doctors: {doctors.length} • Pending clinics: {pending.length}</p>
+      {msg && <p className="mt-2 font-extrabold text-[#0f7a5c]">{msg}</p>}
+      {pending.map((r) => (
+        <article key={r.id} className="mt-3 rounded-2xl bg-white p-4">
+          <p><b>{r.clinicName}</b> — {r.doctorName} ({r.specialty})</p>
+          <p className="text-sm text-[#5b6f66]">{r.address}, {r.city} • {r.days} • {r.timing} • Fee {r.fee} • 📱 {r.whatsapp} • {r.email}</p>
+          <div className="mt-2 flex gap-2">
+            <button onClick={async () => { if (await approveRegistration(r)) { setRegs(regs.map(x => x.id === r.id ? { ...x, status: 'approved' } : x)); setMsg('✅ Approved: ' + r.clinicName) } }} className="min-h-[48px] flex-1 rounded-xl bg-[#147a5a] font-extrabold text-white">✅ Approve</button>
+            <button onClick={async () => { if (await rejectRegistration(r.id)) setRegs(regs.map(x => x.id === r.id ? { ...x, status: 'rejected' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Reject</button>
+          </div>
+        </article>
+      ))}
+      <h4 className="mt-4 font-extrabold">Doctors list</h4>
+      {doctors.map((d) => (
+        <p key={d.id} className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2"><span><b>{d.name}</b> — {d.hospital}</span><button onClick={async () => { if (confirm('Delete ' + d.name + '?') && await deleteDoctor(d.id)) setMsg('🗑️ Deleted — refresh karein') }} className="shrink-0 rounded-lg bg-[#fbe7e4] px-3 py-1.5 font-extrabold text-[#c0392b]">Delete</button></p>
+      ))}
     </div>
   )
 }

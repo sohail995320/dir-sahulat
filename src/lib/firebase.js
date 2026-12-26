@@ -158,3 +158,25 @@ export async function clinicResetPassword(email) {
   const auth = await getAuthSvc(); if (!auth) return false
   try { const { sendPasswordResetEmail } = await import('firebase/auth'); await sendPasswordResetEmail(auth, email); return true } catch { return false }
 }
+export async function fetchRegistrations() {
+  const db = await getDb(); if (!db) return []
+  try { const { collection, getDocs } = await import('firebase/firestore'); const s = await getDocs(collection(db, 'clinicRegistrations')); return s.docs.map(d => ({ id: d.id, ...d.data() })) } catch { return [] }
+}
+export async function approveRegistration(r) {
+  const db = await getDb(); if (!db) return false
+  try {
+    const { collection, addDoc, doc, setDoc, updateDoc } = await import('firebase/firestore')
+    const ref = await addDoc(collection(db, 'doctors'), { name: r.doctorName.startsWith('Dr') ? r.doctorName : 'Dr. ' + r.doctorName, specialty: r.specialty, hospital: `${r.clinicName}, ${r.address}, ${r.city}`, days: r.days, timing: r.timing, fee: Number(r.fee) || 0, todayStatus: 'available', updatedDay: new Date().toISOString().slice(0,10), whatsapp: r.whatsapp, city: r.city })
+    await setDoc(doc(db, 'clinicUsers', r.uid), { doctorId: ref.id, clinicName: r.clinicName, role: 'clinic' })
+    await updateDoc(doc(db, 'clinicRegistrations', r.id), { status: 'approved' })
+    return true
+  } catch { return false }
+}
+export async function rejectRegistration(id) {
+  const db = await getDb(); if (!db) return false
+  try { const { doc, updateDoc } = await import('firebase/firestore'); await updateDoc(doc(db, 'clinicRegistrations', id), { status: 'rejected' }); return true } catch { return false }
+}
+export async function deleteDoctor(id) {
+  const db = await getDb(); if (!db) return false
+  try { const { doc, deleteDoc } = await import('firebase/firestore'); await deleteDoc(doc(db, 'doctors', id)); return true } catch { return false }
+}
