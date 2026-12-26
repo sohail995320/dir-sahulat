@@ -552,27 +552,41 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
 function AdminSection({ doctors }) {
   const [regs, setRegs] = useState([])
   const [msg, setMsg] = useState('')
+  const [tab, setTab] = useState('pending')
+  const [q, setQ] = useState('')
   useEffect(() => { fetchRegistrations().then(setRegs) }, [])
   const pending = regs.filter((r) => r.status === 'pending')
+  const shownDoctors = doctors.filter((d) => !q || `${d.name} ${d.hospital} ${d.specialty}`.toLowerCase().includes(q.toLowerCase()))
   return (
-    <div className="mt-6 rounded-2xl bg-[#fff8e1] p-4 ring-1 ring-[#f4c542]">
-      <h3 className="text-xl font-extrabold">👑 Admin Panel</h3>
-      <p className="mt-1 font-bold">Doctors: {doctors.length} • Pending clinics: {pending.length}</p>
-      {msg && <p className="mt-2 font-extrabold text-[#0f7a5c]">{msg}</p>}
-      {pending.map((r) => (
-        <article key={r.id} className="mt-3 rounded-2xl bg-white p-4">
+    <div className="mt-6 rounded-3xl bg-[#0b3d2e] p-4 text-white sm:p-5">
+      <h3 className="text-2xl font-extrabold">👑 Sahulat Admin</h3>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">{doctors.length}</p><p className="text-xs">Doctors</p></div>
+        <div className="rounded-2xl bg-[#f4c542] p-3 text-[#10231b]"><p className="text-2xl font-extrabold">{pending.length}</p><p className="text-xs font-bold">Pending</p></div>
+        <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">{doctors.filter(d=>d.todayStatus==='available'&&d.updatedDay===todayKey()).length}</p><p className="text-xs">Available today</p></div>
+      </div>
+      <div className="mt-3 flex gap-2">
+        {[['pending','⏳ Pending Clinics'],['doctors','🩺 Doctors']].map(([id,label]) => <button key={id} onClick={() => setTab(id)} className={`min-h-[48px] flex-1 rounded-full font-extrabold ${tab===id?'bg-white text-[#0b3d2e]':'bg-white/15'}`}>{label}</button>)}
+      </div>
+      {msg && <p className="mt-2 font-extrabold text-[#f4c542]">{msg}</p>}
+      {tab === 'pending' && (pending.length === 0 ? <p className="mt-3 rounded-2xl bg-white/10 p-4">✅ No pending clinics. New registrations will appear here.</p> : pending.map((r) => (
+        <article key={r.id} className="mt-3 rounded-2xl bg-white p-4 text-[#10231b]">
           <p><b>{r.clinicName}</b> — {r.doctorName} ({r.specialty})</p>
-          <p className="text-sm text-[#5b6f66]">{r.address}, {r.city} • {r.days} • {r.timing} • Fee {r.fee} • 📱 {r.whatsapp} • {r.email}</p>
+          <p className="text-sm text-[#5b6f66]">📍 {r.address}, {r.city}<br/>🕐 {r.days} • {r.timing} • Fee Rs {r.fee}<br/>📱 {r.whatsapp} • ✉️ {r.email}</p>
+          <p className="mt-2 rounded-xl bg-[#f4f7f5] p-2 text-sm">✔ Verify: clinic exists • doctor name • WhatsApp number • timing/fee</p>
           <div className="mt-2 flex gap-2">
+            <a href={`https://wa.me/${String(r.whatsapp).replace(/\D/g,'').replace(/^0/,'92')}`} target="_blank" rel="noreferrer" className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-[#e3f2ea] font-extrabold text-[#0b3d2e]">WhatsApp</a>
             <button onClick={async () => { if (await approveRegistration(r)) { setRegs(regs.map(x => x.id === r.id ? { ...x, status: 'approved' } : x)); setMsg('✅ Approved: ' + r.clinicName) } }} className="min-h-[48px] flex-1 rounded-xl bg-[#147a5a] font-extrabold text-white">✅ Approve</button>
             <button onClick={async () => { if (await rejectRegistration(r.id)) setRegs(regs.map(x => x.id === r.id ? { ...x, status: 'rejected' } : x)) }} className="min-h-[48px] flex-1 rounded-xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">Reject</button>
           </div>
         </article>
-      ))}
-      <h4 className="mt-4 font-extrabold">Doctors list</h4>
-      {doctors.map((d) => (
-        <p key={d.id} className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2"><span><b>{d.name}</b> — {d.hospital}</span><button onClick={async () => { if (confirm('Delete ' + d.name + '?') && await deleteDoctor(d.id)) setMsg('🗑️ Deleted — refresh karein') }} className="shrink-0 rounded-lg bg-[#fbe7e4] px-3 py-1.5 font-extrabold text-[#c0392b]">Delete</button></p>
-      ))}
+      )))}
+      {tab === 'doctors' && (<>
+        <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Search doctor / clinic…" className="mt-3 min-h-[52px] w-full rounded-2xl px-4 text-lg text-[#10231b] outline-none" />
+        {shownDoctors.map((d) => (
+          <p key={d.id} className="mt-2 flex items-center justify-between gap-2 rounded-2xl bg-white px-3 py-2.5 text-[#10231b]"><span><b>{d.name}</b><br/><span className="text-sm text-[#5b6f66]">{d.specialty} • {d.hospital} • {d.updatedDay===todayKey()?'🟢 updated today':'⚪ not updated today'}</span></span><button onClick={async () => { if (confirm('Delete ' + d.name + '?') && await deleteDoctor(d.id)) setMsg('🗑️ Deleted — refresh karein') }} className="shrink-0 rounded-lg bg-[#fbe7e4] px-3 py-1.5 font-extrabold text-[#c0392b]">Delete</button></p>
+        ))}
+      </>)}
     </div>
   )
 }
