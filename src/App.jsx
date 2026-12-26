@@ -119,7 +119,7 @@ export default function App() {
           </div>
         </div>
         <nav className="border-t border-white/10" aria-label="Categories">
-          <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
+          <div className="mx-auto flex w-full max-w-7xl gap-2 flex-wrap px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
             {CATEGORIES.map(({ id, icon: Icon, live }) => (
               <button key={id} disabled={!live} onClick={() => setSelected(null)}
                 className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold lg:text-base ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
@@ -148,7 +148,7 @@ export default function App() {
               <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
               <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
                 <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available').length} {t.availableToday}</span>
-                <span className="rounded-full bg-white/15 px-4 py-2">📍 {t.cityNames[city]}</span>
+                <span className="rounded-full bg-white/15 px-4 py-2">📍 {t.cityNames[city]}</span><span className="rounded-full bg-[#f4c542] px-4 py-2 text-[#10231b]">🎟️ Token booking</span><span className="rounded-full bg-white/15 px-4 py-2">💬 WhatsApp</span>
               </div>
             </section>
 
@@ -230,7 +230,7 @@ function DoctorCard({ d, t, onOpen, onBook }) {
   const fresh = d.updatedDay === todayKey()
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[#e2ece6] transition hover:shadow-md">
-      <button onClick={onOpen} className="flex flex-1 flex-col p-5 text-left">
+      <button onClick={onOpen} className="flex flex-col p-5 text-left">
         <span className="flex items-start justify-between gap-2">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e0f2f2] text-3xl" aria-hidden>🩺</span>
           <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${statusStyle[d.todayStatus] || statusStyle.available}`}>{d.updatedDay === todayKey() ? (t.status[d.todayStatus] || d.todayStatus) : '⚪ ' + t.noUpdate}</span>
