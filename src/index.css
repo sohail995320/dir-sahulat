@@ -10,3 +10,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button { cursor: pointer; }
+html { scroll-behavior: smooth; }
+body { letter-spacing: -0.01em; text-rendering: optimizeLegibility; }
+::selection { background: #f4c542; }
+:focus-visible { outline: 3px solid #f4c542; outline-offset: 2px; }
+@media (hover:hover) { article { transition: transform .18s ease, box-shadow .18s ease; } article:hover { transform: translateY(-3px); } }

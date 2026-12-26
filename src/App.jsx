@@ -142,11 +142,11 @@ export default function App() {
           <DoctorDetail d={selected} t={t} auth={auth} onBack={() => setSelected(null)} onUpdate={updateDoctor} onBook={() => { setBooking(selected); window.scrollTo(0,0) }} />
         ) : (
           <>
-            <section className="mt-5 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-8 text-white shadow-lg lg:px-12 lg:py-12">
+            <section className="mt-5 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-6 text-white shadow-lg lg:px-10 lg:py-8">
               <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><ShieldCheck size={18} /> {t.verified} • {t.cityNames[city]}</p>
-              <h2 className="max-w-3xl text-3xl font-extrabold leading-tight lg:text-5xl">{t.hero}</h2>
+              <h2 className="max-w-3xl text-2xl font-extrabold leading-tight lg:text-4xl">{t.hero}</h2>
               <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
-              <div className="mt-6 flex flex-wrap gap-3 text-base font-bold">
+              <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
                 <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available').length} {t.availableToday}</span>
                 <span className="rounded-full bg-white/15 px-4 py-2">📍 {t.cityNames[city]}</span>
               </div>
