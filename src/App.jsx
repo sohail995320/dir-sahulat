@@ -91,12 +91,12 @@ export default function App() {
   return (
     <div dir={lang === 'ur' ? 'rtl' : 'ltr'} className="min-h-screen w-full bg-[#f4f7f5] text-[#10231b]">
       <header className="sticky top-0 z-20 bg-[#0b3d2e] text-white shadow-md">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-3 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-2 lg:px-8 lg:py-2">
           <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
-            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Sahulat logo" className="h-11 w-11 rounded-xl" />
+            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Sahulat logo" className="h-9 w-9 rounded-lg lg:h-10 lg:w-10" />
             <span className="leading-tight">
               <span className="block text-xl font-extrabold tracking-tight">Sahulat <span className="font-bold text-emerald-200">سہولت</span></span>
-              <span className="block text-xs text-emerald-100/80">{t.tagline} • Sahulat</span>
+              <span className="hidden text-xs text-emerald-100/80 lg:hidden">{t.tagline} • Sahulat</span>
             </span>
           </a>
           <label className="order-3 flex w-full items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[#10231b] lg:order-none lg:w-auto lg:flex-1 lg:max-w-xl">
@@ -119,10 +119,10 @@ export default function App() {
           </div>
         </div>
         <nav className="border-t border-white/10" aria-label="Categories">
-          <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
+          <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
             {CATEGORIES.map(({ id, icon: Icon, live }) => (
               <button key={id} disabled={!live} onClick={() => setSelected(null)}
-                className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-base font-bold ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
+                className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold lg:text-base ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
                 <Icon size={19} /> {t.cats[id]}
                 {!live && <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">{t.soon}</span>}
               </button>
