@@ -120,7 +120,7 @@ export default function App() {
           </div>
         </div>
         <nav className="border-t border-white/10" aria-label="Categories">
-          <div className="mx-auto flex w-full max-w-7xl gap-2 flex-wrap px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
+          <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
             {CATEGORIES.map(({ id, icon: Icon, live }) => (
               <button key={id} disabled={!live} onClick={() => setSelected(null)}
                 className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold lg:text-base ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
@@ -143,7 +143,7 @@ export default function App() {
           <DoctorDetail d={selected} t={t} auth={auth} onBack={() => setSelected(null)} onUpdate={updateDoctor} onBook={() => { setBooking(selected); window.scrollTo(0,0) }} />
         ) : (
           <>
-            <section className="mt-5 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-6 text-white shadow-lg lg:px-10 lg:py-8">
+            <section className="mt-3 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-6 text-white shadow-lg lg:px-10 lg:py-8">
               <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><ShieldCheck size={18} /> {t.verified} • {t.cityNames[city]}</p>
               <h2 className="max-w-3xl text-2xl font-extrabold leading-tight lg:text-4xl">{t.hero}</h2>
               <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
