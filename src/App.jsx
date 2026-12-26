@@ -231,9 +231,9 @@ function DoctorCard({ d, t, onOpen, onBook }) {
   const fresh = d.updatedDay === todayKey()
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[#e2ece6] transition hover:shadow-md">
-      <button onClick={onOpen} className="flex flex-col p-5 text-left">
+      <button onClick={onOpen} className="flex flex-1 flex-col p-5 text-left">
         <span className="flex items-start justify-between gap-2">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e0f2f2] text-3xl" aria-hidden>🩺</span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#0b3d2e,#147a5a)] text-xl font-extrabold text-white" aria-hidden>{d.name.replace(/^Dr\.?\s*/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '🩺'}</span>
           <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${statusStyle[d.todayStatus] || statusStyle.available}`}>{d.updatedDay === todayKey() ? (t.status[d.todayStatus] || d.todayStatus) : '⚪ ' + t.noUpdate}</span>
         </span>
         <span className="mt-3 text-lg font-extrabold leading-snug">{d.name}</span>
@@ -244,9 +244,9 @@ function DoctorCard({ d, t, onOpen, onBook }) {
           <span className="flex items-center gap-1"><Clock size={16} /> {d.timing}</span>
         </span>
         <span className="mt-2 flex items-center gap-1 text-base"><Star size={16} className="fill-[#f4c542] text-[#f4c542]" /> {d.rating ? <b>{d.rating}{d.ratingCount ? ` (${d.ratingCount})` : ''}</b> : <span className="text-[#5b6f66]">{t.noRatings}</span>}{d.fee ? <span className="text-[#5b6f66]">• {t.fee} Rs {d.fee}</span> : null}</span>
-        <span className="mt-2 text-sm text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : t.noUpdate}</span>
+        <span className="mt-2 text-sm text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</span>
       </button>
-      <div className="flex gap-2 border-t border-[#eef3f0] p-3">
+      <div className="mt-auto flex gap-2 border-t border-[#eef3f0] p-3">
         <button onClick={onBook} className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-base font-extrabold text-white">
           <CalendarDays size={20} /> {t.book}
         </button>
@@ -277,7 +277,7 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Clock size={20} /> {d.timing}</p>
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Star size={20} className="fill-[#f4c542] text-[#f4c542]" /> {d.rating ? <b>{d.rating}{d.ratingCount ? ` (${d.ratingCount})` : ''}</b> : <span className="text-[#5b6f66]">{t.noRatings}</span>}{d.fee ? ` • ${t.fee} Rs ${d.fee}` : ''}</p>
         </div>
-        <p className="mt-4 text-base text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : t.noUpdate}</p>
+        <p className="mt-4 text-base text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</p>
         <button onClick={onBook} className="mt-6 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">
           <CalendarDays size={24} /> {t.book}
         </button>
