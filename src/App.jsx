@@ -52,7 +52,8 @@ export default function App() {
   const [clinicProfile, setClinicProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(true)
   const [showClinic, setShowClinic] = useState(() => location.hash === '#clinic' || location.hash === '#admin')
-  useEffect(() => { const h = showClinic ? '#clinic' : showMy ? '#appointments' : ''; if (location.hash !== h) history.replaceState(null, '', h || location.pathname) }, [showClinic, showMy])
+  useEffect(() => { const h = showClinic ? '#clinic' : showMy ? '#appointments' : booking ? '#book' : selected ? '#doctor' : ''; if (location.hash !== h) history.pushState(null, '', h || location.pathname) }, [showClinic, showMy, booking, selected])
+  useEffect(() => { const onPop = () => { const h = location.hash; setShowClinic(h === '#clinic' || h === '#admin'); setShowMy(h === '#appointments'); if (h !== '#book') setBooking(null); if (h !== '#doctor' && h !== '#book') setSelected(null) }; addEventListener('popstate', onPop); return () => removeEventListener('popstate', onPop) }, [])
   const t = L[lang] || L.ur
   useEffect(() => { document.title = showClinic ? `${t.clinic} — Sahulat سہولت` : showMy ? `${t.myAppts} — Sahulat سہولت` : booking ? `${t.book} — ${booking.name} | Sahulat` : selected ? `${selected.name} — Sahulat سہولت` : 'Sahulat سہولت — Doctor Appointment in Timergara, Dir | Book Doctor Online' })
   const installT = STRINGS[lang] || STRINGS.ur
