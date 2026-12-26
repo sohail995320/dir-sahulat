@@ -180,3 +180,25 @@ export async function deleteDoctor(id) {
   const db = await getDb(); if (!db) return false
   try { const { doc, deleteDoc } = await import('firebase/firestore'); await deleteDoc(doc(db, 'doctors', id)); return true } catch { return false }
 }
+export async function requestTeamJoin(uid, email, doctorId, doctorName) {
+  const db = await getDb(); if (!db) return false
+  try { const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
+    await addDoc(collection(db, 'teamRequests'), { uid, email, doctorId, doctorName, status: 'pending', createdAt: serverTimestamp() }); return true } catch { return false }
+}
+export async function fetchTeamRequests(doctorId) {
+  const db = await getDb(); if (!db) return []
+  try { const { collection, query, where, getDocs } = await import('firebase/firestore')
+    const snap = await getDocs(query(collection(db, 'teamRequests'), where('doctorId', '==', doctorId)))
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() })) } catch { return [] }
+}
+export async function approveTeamRequest(req, clinicName) {
+  const db = await getDb(); if (!db) return false
+  try { const { doc, setDoc, updateDoc } = await import('firebase/firestore')
+    await setDoc(doc(db, 'clinicUsers', req.uid), { doctorId: req.doctorId, clinicName: clinicName || req.doctorName, role: 'manager' })
+    await updateDoc(doc(db, 'teamRequests', req.id), { status: 'approved' }); return true } catch { return false }
+}
+export async function rejectTeamRequest(id) {
+  const db = await getDb(); if (!db) return false
+  try { const { doc, updateDoc } = await import('firebase/firestore')
+    await updateDoc(doc(db, 'teamRequests', id), { status: 'rejected' }); return true } catch { return false }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
-import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration, clinicResetPassword, fetchRegistrations, approveRegistration, rejectRegistration, deleteDoctor } from './lib/firebase.js'
+import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration, clinicResetPassword, fetchRegistrations, approveRegistration, rejectRegistration, deleteDoctor, requestTeamJoin, fetchTeamRequests, approveTeamRequest, rejectTeamRequest } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -500,6 +500,7 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
             <p className="mt-2 text-lg">✅ {user.email}</p>
             <p className="mt-2 rounded-2xl bg-[#fbeedd] p-4 font-bold text-[#b45f06]">⏳ {c.pending} — {c.pendingSub}</p>
             <p className="mt-2 break-all text-sm text-[#5b6f66]">{c.accountId}: {user.uid}</p>
+            <ManagerJoin user={user} doctors={doctors} />
             <button onClick={() => clinicSignOut()} className="mt-4 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.logout}</button>
           </>
         )}
@@ -541,7 +542,8 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
                 </div>
               </article>
             ))}
-            {profile.role === 'admin' && <AdminSection doctors={doctors} />}
+            <TeamRequests doctorId={profile.doctorId} clinicName={profile.clinicName} />
+          {profile.role === 'admin' && <AdminSection doctors={doctors} />}
             <button onClick={() => clinicSignOut()} className="mt-5 min-h-[52px] w-full rounded-2xl bg-[#fbe7e4] font-extrabold text-[#c0392b]">{c.logout}</button>
           </>
         )}
@@ -550,6 +552,38 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
   )
 }
 
+function ManagerJoin({ user, doctors }) {
+  const [doctorId, setDoctorId] = useState('')
+  const [msg, setMsg] = useState('')
+  return (
+    <div className="mt-5 rounded-2xl bg-[#f4f7f5] p-4">
+      <p className="font-extrabold">👥 Manager / Receptionist ho?</p>
+      <p className="text-sm text-[#5b6f66]">Doctor/clinic select karo — wo approve karein ge to dashboard khul jayega.</p>
+      <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} className="mt-2 min-h-[52px] w-full rounded-xl border px-3">
+        <option value="">Doctor / Clinic select…</option>
+        {doctors.map((d) => <option key={d.id} value={d.id}>{d.name} — {d.hospital}</option>)}
+      </select>
+      <button disabled={!doctorId} onClick={async () => { const d = doctors.find(x => x.id === doctorId); setMsg(await requestTeamJoin(user.uid, user.email, doctorId, d?.name || '') ? '✅ Request bhej di — doctor approve karein ge' : '❌ Error, dobara try karo') }} className="mt-2 min-h-[52px] w-full rounded-xl bg-[#147a5a] font-extrabold text-white disabled:opacity-50">Join Request Bhejo</button>
+      {msg && <p className="mt-2 font-bold">{msg}</p>}
+    </div>
+  )
+}
+function TeamRequests({ doctorId, clinicName }) {
+  const [reqs, setReqs] = useState([])
+  useEffect(() => { if (doctorId) fetchTeamRequests(doctorId).then(setReqs) }, [doctorId])
+  const pending = reqs.filter((r) => r.status === 'pending')
+  if (!pending.length) return null
+  return (
+    <div className="mt-6 rounded-3xl bg-[#fff8e1] p-4">
+      <h3 className="text-xl font-extrabold">👥 Manager Requests ({pending.length})</h3>
+      {pending.map((r) => (
+        <p key={r.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-3"><span><b>{r.email}</b><br/><span className="text-sm text-[#5b6f66]">Manager banna chahta hai</span></span>
+        <span className="flex gap-2"><button onClick={async () => { if (await approveTeamRequest(r, clinicName)) setReqs(reqs.map(x => x.id === r.id ? { ...x, status: 'approved' } : x)) }} className="rounded-xl bg-[#147a5a] px-4 py-2 font-extrabold text-white">✅ Approve</button>
+        <button onClick={async () => { if (await rejectTeamRequest(r.id)) setReqs(reqs.map(x => x.id === r.id ? { ...x, status: 'rejected' } : x)) }} className="rounded-xl bg-[#fbe7e4] px-4 py-2 font-extrabold text-[#c0392b]">Reject</button></span></p>
+      ))}
+    </div>
+  )
+}
 function AdminSection({ doctors }) {
   const [regs, setRegs] = useState([])
   const [msg, setMsg] = useState('')
