@@ -202,3 +202,8 @@ export async function rejectTeamRequest(id) {
   try { const { doc, updateDoc } = await import('firebase/firestore')
     await updateDoc(doc(db, 'teamRequests', id), { status: 'rejected' }); return true } catch { return false }
 }
+export async function saveTokenSettings(doctorId, prefix, next) {
+  const db = await getDb(); if (!db) return false
+  try { const { doc, updateDoc } = await import('firebase/firestore')
+    await updateDoc(doc(db, 'doctors', doctorId), { tokenPrefix: prefix, tokenNext: next }); return true } catch { return false }
+}

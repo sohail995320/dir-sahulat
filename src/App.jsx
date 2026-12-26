@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
-import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration, clinicResetPassword, fetchRegistrations, approveRegistration, rejectRegistration, deleteDoctor, requestTeamJoin, fetchTeamRequests, approveTeamRequest, rejectTeamRequest } from './lib/firebase.js'
+import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration, clinicResetPassword, fetchRegistrations, approveRegistration, rejectRegistration, deleteDoctor, requestTeamJoin, fetchTeamRequests, approveTeamRequest, rejectTeamRequest, saveTokenSettings } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
 import { STRINGS } from './lib/i18n.js'
 
@@ -415,7 +415,7 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
   const [tokNext, setTokNext] = useState(() => Number(localStorage.getItem('sahulat-tok-next') || 1))
   const [walkName, setWalkName] = useState('')
   const [issued, setIssued] = useState('')
-  const saveTok = (pre, nxt) => { setTokPrefix(pre); setTokNext(nxt); localStorage.setItem('sahulat-tok-prefix', pre); localStorage.setItem('sahulat-tok-next', String(nxt)) }
+  const saveTok = (pre, nxt) => { setTokPrefix(pre); setTokNext(nxt); localStorage.setItem('sahulat-tok-prefix', pre); localStorage.setItem('sahulat-tok-next', String(nxt)); if (profile?.doctorId) saveTokenSettings(profile.doctorId, pre, nxt) }
   const takeToken = () => { const tok = `${tokPrefix}-${tokNext}`; saveTok(tokPrefix, tokNext + 1); return tok }
   const [form, setForm] = useState({ providerType:'clinic', clinicName:'', doctorName:'', specialty:'Medical', city:'Timergara', address:'', whatsapp:'', fee:'', days:'', timing:'', confirmPassword:'' })
   const [regDone, setRegDone] = useState(false)
